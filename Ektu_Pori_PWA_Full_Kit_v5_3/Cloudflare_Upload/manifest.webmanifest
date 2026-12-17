@@ -1,0 +1,43 @@
+{
+  "id": "/",
+  "name": "একটু পড়ি | BCS Study Desk v5.3",
+  "short_name": "একটু পড়ি",
+  "description": "একটু পড়ি — BCS Study Desk, সংবাদপত্র পাঠ, Vocabulary Collection, পরীক্ষা ও Learning Room।",
+  "lang": "bn-BD",
+  "dir": "ltr",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#edf8ed",
+  "theme_color": "#0b4b3c",
+  "categories": [
+    "education",
+    "productivity"
+  ],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
