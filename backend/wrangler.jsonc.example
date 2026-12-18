@@ -1,0 +1,12 @@
+{
+  "$schema":"node_modules/wrangler/config-schema.json",
+  "name":"ektupori-collab-api",
+  "main":"worker.js",
+  "compatibility_date":"2026-12-18",
+  "workers_dev":true,
+  "vars":{"APP_ORIGIN":"https://ektupori-std.leyontarekazis.workers.dev"},
+  "d1_databases":[{"binding":"DB","database_name":"ektupori-collab-db","database_id":"REPLACE_WITH_D1_DATABASE_ID","migrations_dir":"migrations"}],
+  "r2_buckets":[{"binding":"FILES","bucket_name":"ektupori-study-files"}],
+  "durable_objects":{"bindings":[{"name":"ROOMS","class_name":"StudyRoom"}]},
+  "migrations":[{"tag":"v1","new_sqlite_classes":["StudyRoom"]}]
+}

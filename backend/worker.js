@@ -1,0 +1,60 @@
+const enc=new TextEncoder();
+const now=()=>new Date().toISOString();
+const later=d=>new Date(Date.now()+d*86400000).toISOString();
+const txt=v=>String(v??"").trim();
+const json=(v,s=200,h={})=>new Response(JSON.stringify(v),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff",...h}});
+const b64=b=>btoa(String.fromCharCode(...b)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
+const rand=n=>{const b=new Uint8Array(n);crypto.getRandomValues(b);return b64(b)};
+const sha=async s=>b64(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s))));
+const userSafe=u=>({id:u.id,email:u.email,displayName:u.display_name,createdAt:u.created_at});
+const emailOK=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+async function passwordHash(password,salt){const k=await crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"]);const x=await crypto.subtle.deriveBits({name:"PBKDF2",salt:Uint8Array.from(atob(salt.replaceAll("-","+").replaceAll("_","/")+"=".repeat((4-salt.length%4)%4)),c=>c.charCodeAt(0)),iterations:210000,hash:"SHA-256"},k,256);return b64(new Uint8Array(x))}
+function cors(req,env){const origin=req.headers.get("Origin")||"",allowed=(env.APP_ORIGIN||"").split(",").map(x=>x.trim());return {"Vary":"Origin","Access-Control-Allow-Origin":allowed.includes(origin)?origin:"","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Allow-Headers":"Authorization,Content-Type","Access-Control-Max-Age":"86400"}}
+async function auth(req,env){const h=req.headers.get("Authorization")||"",token=h.startsWith("Bearer ")?h.slice(7):"";if(!token)return null;const row=await env.DB.prepare("SELECT u.id,u.email,u.display_name,u.created_at,s.expires_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?").bind(await sha(token)).first();if(!row||row.expires_at<now())return null;return userSafe(row)}
+async function member(env,room,user){return await env.DB.prepare("SELECT role FROM room_members WHERE room_id=? AND user_id=?").bind(room,user).first()}
+async function session(user,env){const token=rand(32);await env.DB.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(await sha(token),user.id,later(7),now()).run();return {token,user:userSafe(user)}}
+const newId=()=>crypto.randomUUID();
+const newCode=()=>rand(9).replaceAll("-","").replaceAll("_","").slice(0,10).toUpperCase();
+async function doBroadcast(env,roomId,event){try{const stub=env.ROOMS.get(env.ROOMS.idFromName(roomId));await stub.fetch("https://room.internal/broadcast",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(event)})}catch(e){console.error(e)}}
+function allowedFile(f){return /\.(pdf|docx?|pptx?|xlsx?|txt|csv|png|jpe?g|webp)$/i.test(f.name)}
+async function route(req,env){
+ const u=new URL(req.url),p=u.pathname,m=req.method;
+ if(p==="/api/health")return json({ok:true,service:"ektupori-collaboration-api"});
+ if(p==="/api/auth/register"&&m==="POST"){
+  const b=await req.json(),email=txt(b.email).toLowerCase(),name=txt(b.displayName),pass=String(b.password||"");
+  if(!emailOK(email)||name.length<2||name.length>60||pass.length<10||pass.length>128)return json({error:"Valid email, display name (2–60 characters) and password (10–128 characters) required."},400);
+  if(await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first())return json({error:"Email already registered. Please sign in."},409);
+  const id=newId(),salt=rand(16),hash=await passwordHash(pass,salt),created=now();
+  try{await env.DB.prepare("INSERT INTO users(id,email,display_name,password_hash,password_salt,created_at) VALUES(?,?,?,?,?,?)").bind(id,email,name,hash,salt,created).run()}catch{return json({error:"Could not create account. Email may already be used."},409)}
+  return json(await session({id,email,display_name:name,created_at:created},env),201)
+ }
+ if(p==="/api/auth/login"&&m==="POST"){
+  const b=await req.json(),email=txt(b.email).toLowerCase(),pass=String(b.password||"");
+  const row=await env.DB.prepare("SELECT id,email,display_name,password_hash,password_salt,created_at FROM users WHERE email=?").bind(email).first();
+  if(!row)return json({error:"Email or password is incorrect."},401);
+  if(await passwordHash(pass,row.password_salt)!==row.password_hash)return json({error:"Email or password is incorrect."},401);
+  return json(await session(row,env))
+ }
+ const who=await auth(req,env);
+ if(p==="/api/auth/me"&&m==="GET")return who?json({user:who}):json({error:"Sign in required."},401);
+ if(p==="/api/auth/logout"&&m==="POST"){const token=(req.headers.get("Authorization")||"").replace(/^Bearer /,"");if(token)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(token)).run();return json({ok:true})}
+ if(!who)return json({error:"Sign in required."},401);
+ if(p==="/api/rooms"&&m==="GET"){const r=await env.DB.prepare("SELECT r.id,r.name,r.description,r.invite_code,r.owner_id,r.created_at,rm.role,(SELECT COUNT(*) FROM room_members m WHERE m.room_id=r.id) member_count FROM rooms r JOIN room_members rm ON rm.room_id=r.id WHERE rm.user_id=? ORDER BY r.created_at DESC").bind(who.id).all();return json({rooms:r.results||[]})}
+ if(p==="/api/rooms"&&m==="POST"){const b=await req.json(),name=txt(b.name),desc=txt(b.description);if(name.length<3||name.length>80||desc.length>300)return json({error:"Room name must be 3–80 characters; description max 300."},400);const id=newId(),code=newCode(),at=now();await env.DB.prepare("INSERT INTO rooms(id,name,description,invite_code,owner_id,created_at) VALUES(?,?,?,?,?,?)").bind(id,name,desc,code,who.id,at).run();await env.DB.prepare("INSERT INTO room_members(room_id,user_id,role,joined_at) VALUES(?,?,?,?)").bind(id,who.id,"owner",at).run();return json({room:{id,name,description:desc,invite_code:code,owner_id:who.id,role:"owner",member_count:1,created_at:at}},201)}
+ if(p==="/api/rooms/join"&&m==="POST"){const b=await req.json(),code=txt(b.code).toUpperCase();if(!/^[A-Z0-9_-]{6,16}$/.test(code))return json({error:"Valid invite code required."},400);const room=await env.DB.prepare("SELECT id,name,description,invite_code,owner_id,created_at FROM rooms WHERE invite_code=?").bind(code).first();if(!room)return json({error:"Room not found. Check the code."},404);await env.DB.prepare("INSERT OR IGNORE INTO room_members(room_id,user_id,role,joined_at) VALUES(?,?,?,?)").bind(room.id,who.id,"member",now()).run();return json({room})}
+ let x=p.match(/^\/api\/rooms\/([0-9a-f-]+)\/(members|messages|files|ws-ticket|ws)$/i);
+ if(x){const id=x[1],part=x[2];if(!await member(env,id,who.id))return json({error:"This room is private. Membership required."},403);
+  if(part==="members"&&m==="GET"){const r=await env.DB.prepare("SELECT u.id,u.display_name,rm.role,rm.joined_at FROM room_members rm JOIN users u ON u.id=rm.user_id WHERE rm.room_id=? ORDER BY CASE rm.role WHEN 'owner' THEN 0 WHEN 'moderator' THEN 1 ELSE 2 END,rm.joined_at").bind(id).all();return json({members:r.results||[]})}
+  if(part==="messages"&&m==="GET"){const r=await env.DB.prepare("SELECT m.id,m.body,m.created_at,u.id user_id,u.display_name FROM messages m JOIN users u ON u.id=m.user_id WHERE m.room_id=? ORDER BY m.created_at DESC LIMIT 100").bind(id).all();return json({messages:(r.results||[]).reverse()})}
+  if(part==="messages"&&m==="POST"){const b=await req.json(),body=txt(b.body);if(!body||body.length>3000)return json({error:"Message must be 1–3000 characters."},400);const msg={id:newId(),room_id:id,user_id:who.id,display_name:who.displayName,body,created_at:now()};await env.DB.prepare("INSERT INTO messages(id,room_id,user_id,body,created_at) VALUES(?,?,?,?,?)").bind(msg.id,id,who.id,body,msg.created_at).run();await doBroadcast(env,id,{type:"message",message:msg});return json({message:msg},201)}
+  if(part==="ws-ticket"&&m==="POST"){const t=rand(24);await env.DB.prepare("INSERT INTO ws_tickets(id,room_id,user_id,expires_at) VALUES(?,?,?,?)").bind(await sha(t),id,who.id,later(1/1440)).run();return json({ticket:t})}
+  if(part==="ws"&&m==="GET"){if(req.headers.get("Upgrade")?.toLowerCase()!=="websocket")return json({error:"WebSocket required."},426);const t=u.searchParams.get("ticket")||"",h=await sha(t),row=await env.DB.prepare("SELECT user_id FROM ws_tickets WHERE id=? AND room_id=? AND expires_at>?").bind(h,id,now()).first();if(!row)return json({error:"Expired WebSocket ticket."},401);await env.DB.prepare("DELETE FROM ws_tickets WHERE id=?").bind(h).run();return env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(new Request("https://room.internal/connect",{headers:{"Upgrade":"websocket","X-User-Id":row.user_id}}))}
+  if(part==="files"&&m==="GET"){const r=await env.DB.prepare("SELECT id,file_name,mime_type,size,uploader_id,created_at FROM room_files WHERE room_id=? ORDER BY created_at DESC").bind(id).all();return json({files:r.results||[]})}
+  if(part==="files"&&m==="POST"){const fd=await req.formData(),f=fd.get("file");if(!f||typeof f.arrayBuffer!=="function")return json({error:"Choose a file."},400);if(f.size>15*1024*1024)return json({error:"File size limit is 15 MB."},413);if(!allowedFile(f))return json({error:"Allowed: PDF, Office, TXT, CSV and common images."},415);const fid=newId(),key="rooms/"+id+"/"+fid,at=now();await env.FILES.put(key,f.stream(),{httpMetadata:{contentType:f.type||"application/octet-stream"}});await env.DB.prepare("INSERT INTO room_files(id,room_id,uploader_id,object_key,file_name,mime_type,size,created_at) VALUES(?,?,?,?,?,?,?,?)").bind(fid,id,who.id,key,f.name,f.type||"application/octet-stream",f.size,at).run();return json({file:{id:fid,file_name:f.name,mime_type:f.type,size:f.size,uploader_id:who.id,created_at:at}},201)}
+ }
+ x=p.match(/^\/api\/files\/([0-9a-f-]+)$/i);
+ if(x&&m==="GET"){const f=await env.DB.prepare("SELECT * FROM room_files WHERE id=?").bind(x[1]).first();if(!f||!await member(env,f.room_id,who.id))return json({error:"File not found or access denied."},404);const o=await env.FILES.get(f.object_key);if(!o)return json({error:"File missing."},404);return new Response(o.body,{headers:{"content-type":f.mime_type,"content-disposition":"attachment; filename*=UTF-8''"+encodeURIComponent(f.file_name),"cache-control":"private, no-store","x-content-type-options":"nosniff"}})}
+ return json({error:"API route not found."},404)
+}
+export default {async fetch(req,env){const allowed=(env.APP_ORIGIN||"").split(",").map(x=>x.trim()),origin=req.headers.get("Origin")||"",h=cors(req,env);if(origin&&!allowed.includes(origin))return json({error:"Origin not allowed."},403);if(req.method==="OPTIONS")return new Response(null,{status:204,headers:h});if(!env.DB||!env.FILES||!env.ROOMS)return json({error:"Bind D1 (DB), R2 (FILES), and Durable Object (ROOMS)."},503,h);try{const r=await route(req,env);if(r.status===101)return r;const out=new Response(r.body,r);for(const [k,v] of Object.entries(h))if(v)out.headers.set(k,v);return out}catch(e){console.error(e);return json({error:"Server error. Please try again."},500,h)}}};
+export class StudyRoom {constructor(ctx,env){this.ctx=ctx;this.env=env}async fetch(req){const p=new URL(req.url).pathname;if(p==="/connect"){if(req.headers.get("Upgrade")?.toLowerCase()!=="websocket")return new Response("WebSocket required",{status:426});const pair=new WebSocketPair(),client=pair[0],server=pair[1];this.ctx.acceptWebSocket(server);server.serializeAttachment({userId:req.headers.get("X-User-Id")||""});server.send(JSON.stringify({type:"connected"}));return new Response(null,{status:101,webSocket:client})}if(p==="/broadcast"&&req.method==="POST"){const data=await req.json();for(const socket of this.ctx.getWebSockets()){try{socket.send(JSON.stringify(data))}catch{}}return json({ok:true})}return new Response("Not found",{status:404})}webSocketMessage(ws,message){try{if(JSON.parse(message).type==="ping")ws.send(JSON.stringify({type:"pong"}))}catch{}}webSocketClose(ws,code,reason){try{ws.close(code,reason)}catch{}}webSocketError(ws,error){console.error(error)}}
