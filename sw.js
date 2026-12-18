@@ -1,7 +1,9 @@
-const CACHE_NAME = 'ektupori-bcs-shell-v2';
+const CACHE_NAME = 'ektupori-bcs-shell-v3';
 const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
+  './student-suite.js',
+  './student-suite.css',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
