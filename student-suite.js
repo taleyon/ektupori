@@ -56,7 +56,7 @@ function sxGpaStats(){
  const projected=(total+future)?(points+planned*future)/(total+future):current;
  return {baseC,baseG,courseCredits,coursePoints,total,points,current,future,target,planned,required,projected,courses};
 }
-function sxCard(label,value,hint,icon){return '<div class="sx-card"><div class="sx-between"><span class="sx-muted">'+label+'</span><span class="sx-linkicon">'+icon+'</span></div><div class="sx-stat">'+value+'</div><div class="sx-muted">'+(hint||'')+'</div></div>'}
+function sxCard(label,value,hint,icon){return '<div class="sx-card sx-span-3"><div class="sx-between"><span class="sx-muted">'+label+'</span><span class="sx-linkicon">'+icon+'</span></div><div class="sx-stat">'+value+'</div><div class="sx-muted">'+(hint||'')+'</div></div>'}
 function sxButton(text,action,cls){return '<button type="button" class="sx-btn '+(cls||'')+'" data-sx-action="'+action+'">'+text+'</button>'}
 function sxEmpty(text){return '<div class="sx-empty">'+text+'</div>'}
 function sxNavCard(page,icon,title,desc){return '<button class="sx-linkcard" data-page="'+page+'"><span class="sx-linkicon">'+icon+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span></button>'}
