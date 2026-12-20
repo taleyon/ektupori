@@ -273,6 +273,14 @@
     'আজকের Habit সম্পন্ন হয়েছে।':'Today’s habit completed.',
     'ফাইল ১০ MB-এর কম হতে হবে।':'File must be smaller than 10 MB.',
     'তথ্য সংরক্ষণ হয়েছে।':'Information saved.',
+    'Search':'Search',
+    'Protect local data':'Protect local data',
+    'Refresh usage':'Refresh usage',
+    'তোমার ডেটা ও Browser Storage':'Your data and browser storage',
+    'Storage usage হিসাব করা হচ্ছে…':'Checking storage usage…',
+    'এই Browser storage estimate API দেয় না।':'This browser does not provide the storage estimate API.',
+    'তোমার PDF, নোট ও পড়ার তথ্য এই Browser/Device-এ থাকে।':'Your PDFs, notes and study data stay in this browser/device.',
+    'Browser-managed storage':'Browser-managed storage',
   };
 
   const SKIP_SELECTOR = [
