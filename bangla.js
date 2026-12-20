@@ -10,12 +10,12 @@
   const icon = name => `<svg class="app-ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ep-icon-${name}"></use></svg>`;
   const $ = s => document.querySelector('#content ' + s);
   const here = () => currentPage === 'history';
-  const TABS = [['ancient', 'প্রাচীন যুগ', 'Ancient'], ['medieval', 'মধ্যযুগ', 'Medieval'], ['struggle', 'পাকিস্তান আমল ও আন্দোলন', 'Pakistan years and movements'], ['war', 'মুক্তিযুদ্ধ ও সেক্টর', 'Liberation War and sectors'], ['speeches', 'ভাষণ', 'Speeches'], ['people', 'জীবনী', 'Lives'], ['heroes', 'বীরশ্রেষ্ঠ', 'Bir Sreshtho']];
+  const TABS = [['ancient', 'প্রাচীন যুগ', 'Ancient'], ['medieval', 'মধ্যযুগ', 'Medieval'], ['mughal', 'মুঘল সাম্রাজ্য', 'Mughal empire'], ['company', 'ইউরোপীয় ও ব্রিটিশ', 'Europeans and the British'], ['politics', 'উপমহাদেশের রাজনীতি', 'Subcontinent politics'], ['struggle', 'পাকিস্তান আমল ও আন্দোলন', 'Pakistan years and movements'], ['war', 'মুক্তিযুদ্ধ ও সেক্টর', 'Liberation War and sectors'], ['uprising90', '১৯৯০-এর অভ্যুত্থান', '1990 uprising'], ['uprising24', '২০২৪-এর গণঅভ্যুত্থান', '2024 uprising'], ['speeches', 'ভাষণ', 'Speeches'], ['people', 'জীবনী', 'Lives'], ['heroes', 'বীরশ্রেষ্ঠ', 'Bir Sreshtho']];
   const PAINT = { 1: '#F4DDA4', 2: '#CBE2C0', 3: '#EBC3B2', 4: '#C3D6EC', 5: '#DCC8E6', 6: '#BFE0DA', 7: '#F1EBCB', 8: '#DCC8E6', 9: '#C3D6EC', 11: '#E6D3C0' };
   const S = { tab: 'ancient', part: 'lang', sector: 0, person: 'zia', hero: 'jahangir', hide: false, q: '' };
   let D = null, M = null, loading = null, failed = false;
   const get = async path => { const r = await fetch('./world/' + path); if (!r.ok) throw new Error(path); return r.json(); };
-  const load = () => loading ||= Promise.all([get('bangla.json'), get('bangla-maps.json')]).then(([a, b]) => { D = a; M = b; }).catch(e => { loading = null; throw e; });
+  const load = () => loading ||= Promise.all([get('bangla.json'), get('bangla-maps.json'), window.ektuporiTopics.load()]).then(([a, b]) => { D = a; M = b; }).catch(e => { loading = null; throw e; });
 
   const facts = rows => `<dl class="wd-facts">${rows.map(r => `<div><dt>${at(r, 0)}</dt><dd class="hi">${at(r, 2)}</dd></div>`).join('')}</dl>`;
   const timeline = rows => `<ol class="hs-line">${rows.map(r => `<li><time>${at(r, 0)}</time><p class="hi">${at(r, 2)}</p></li>`).join('')}</ol>`;
@@ -64,7 +64,7 @@
     if (!here()) return;
     const c = document.getElementById('content');
     if (!D) { c.innerHTML = `<div class="wd" data-preserve-language><div class="wd-wait">${failed ? `<p>${L('তথ্য আনা গেল না। Internet সংযোগ দেখে আবার চেষ্টা করো।', 'Could not load this. Check your connection and try again.')}</p><button class="btn btn-primary" type="button" data-hs="again">${L('আবার চেষ্টা করো', 'Try again')}</button>` : L('খুলছে…', 'Opening…')}</div></div>`; return; }
-    const body = { ancient: ancientHTML, medieval: medievalHTML, struggle: struggleHTML, war: warHTML, speeches: speechesHTML, people: peopleHTML, heroes: heroesHTML }[S.tab]();
+    const body = { ancient: ancientHTML, medieval: medievalHTML, struggle: struggleHTML, war: warHTML, speeches: speechesHTML, people: peopleHTML, heroes: heroesHTML }[S.tab]?.() ?? `${studyBar(`<h2 class="hs-title">${window.ektuporiTopics.title(S.tab)}</h2>`)}${window.ektuporiTopics.html(S.tab)}`;
     c.innerHTML = `<div class="wd hs${S.hide ? ' hiding' : ''}" data-preserve-language><div class="tabs" role="tablist">${TABS.map(t => `<button type="button" role="tab" data-hs="tab" data-v="${t[0]}" aria-selected="${t[0] === S.tab}">${L(t[1], t[2])}</button>`).join('')}</div><div role="tabpanel">${body}</div></div>`;
     $('.tabs [aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); $('.hs-pick [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); $('.wd-list [aria-current=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     if (S.tab === 'war') mark();
@@ -81,6 +81,13 @@
   });
   async function open() { failed = false; render(); if (D) return; try { await load(); } catch { failed = true; } render(); }
   window.addEventListener('ektupori:languagechange', () => { if (here()) render(); });
+  function find(q) {
+    if (!D) return [];
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean), tab = id => TABS.find(t => t[0] === id).slice(1);
+    const all = [['ancient', D.ancient], ['ancient', [...D.janapada, ...D.sites]], ['medieval', [...D.medieval, ...D.medlit]], ['struggle', [...D.british, ...D.struggle.flatMap(s => s.e)]], ['war', [...D.war, ...D.gov, ...D.forces]], ['speeches', D.speeches.map(s => [s[0], s[1], s[4], s[5], s[2], s[3], s[8], s[9]])], ...D.people.map(p => ['people', [[...p.n, ...p.g, ...p.l], ...p.f, ...p.e], p.n]), ['heroes', D.heroes.map(x => [x[1], x[2], x[3], x[4], x[18], x[19]])]];
+    return all.map(([id, rows, name]) => [{ tab: id, t: name || tab(id) }, rows.filter(r => { const t = r.join(' ').toLowerCase(); return words.every(w => t.includes(w)); }), false]).filter(x => x[1].length);
+  }
+  window.ektuporiHistory = { render, load, find, go(tab) { S.tab = tab; if (here()) { render(); window.scrollTo(0, 0); } else setPage('history'); } };
   titles.history = ['বাংলার ইতিহাস', ''];
   const previousRender = renderPage;
   renderPage = async function () { if (currentPage !== 'history') return previousRender(); await open(); };

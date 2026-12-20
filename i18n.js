@@ -41,6 +41,7 @@ GPA হিসাব => GPA planner
 ডকুমেন্ট => Documents
 স্টাডি রুম => Study rooms
 বাংলার ইতিহাস => History of Bangla
+বাংলাদেশ পরিচিতি => Bangladesh guide
 বিশ্ব পরিচয় => The world
 চাকরি => Jobs
 চাকরির আবেদন => Job applications

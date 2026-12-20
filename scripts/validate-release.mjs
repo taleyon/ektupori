@@ -23,6 +23,7 @@ const workspace = read('workspace.js');
 const reader = read('reader.js');
 const world = read('world.js');
 const bangla = read('bangla.js');
+const topicsJs = read('topics.js');
 const interfaceText = read('i18n.js');
 const styles = [
   'preferences.css',
@@ -34,7 +35,8 @@ const styles = [
   'ui-icons.css',
   'theme.css',
   'world.css',
-  'bangla.css'
+  'bangla.css',
+  'topics.css'
 ];
 
 function parseJavaScript(source, label) {
@@ -52,6 +54,7 @@ parseJavaScript(workspace, 'workspace.js');
 parseJavaScript(reader, 'reader.js');
 parseJavaScript(world, 'world.js');
 parseJavaScript(bangla, 'bangla.js');
+parseJavaScript(topicsJs, 'topics.js');
 parseJavaScript(interfaceText, 'i18n.js');
 parseJavaScript(serviceWorker, 'sw.js');
 
@@ -111,6 +114,11 @@ const history = JSON.parse(read('world/bangla.json')), historyMaps = JSON.parse(
 const pairs = (rows, from = 0) => rows.every((r) => r.slice(from).every((v, i, a) => i % 2 || Boolean(v) === Boolean(a[i + 1])));
 check([history.ancient, history.medieval, history.war, history.gov, history.speeches, ...history.struggle.map((s) => s.e), ...history.people.map((p) => p.e)].every((rows) => pairs(rows)) && pairs(history.sectors, 1), 'Every history entry has both languages');
 check(history.heroes.length === 7 && history.sectors.length === 11 && Object.keys(historyMaps.s).length === 10, 'Seven Bir Sreshtho and eleven sectors are present');
+const guide = JSON.parse(read('world/topics.json')), bdMap = JSON.parse(read('world/bd-map.json')), unions = JSON.parse(read('world/bd-unions.json'));
+check(guide.topics.length >= 33 && guide.topics.every((t) => t.t.every(Boolean) && t.b.every((b) => b.k === 'admin' || (b.r.length && b.r.every((r) => pairs([r.filter((x) => typeof x === 'string')]))))), 'Every guide topic has both languages');
+check(guide.topics.flatMap((t) => t.b).filter((b) => b.m === 'rivers').every((b) => b.p.every((id) => bdMap.r[id])), 'Every river in the guide is on the map');
+check(bdMap.dist.length === 64 && bdMap.dist.reduce((a, d) => a + d.s, 0) === 300 && bdMap.dist.reduce((a, d) => a + d.u.length, 0) === 495, '64 districts, 495 upazilas and 300 seats are present');
+check(bdMap.dist.every((d) => d.u.every((u) => unions[`${u[1]}/${d.id}`]?.length === u[2])), 'Union lists match every upazila');
 const missingWorld = [...countries.map((c) => `world/flags/${c.c}.svg`), ...straits.map((s) => `world/straits/${s.id}.json`)].filter((file) => !existsSync(path.join(root, file)));
 check(missingWorld.length === 0, `Every flag and strait map exists (missing: ${missingWorld.join(', ') || 'none'})`);
 check(/startsWith\('\/api\/'\)\) return/.test(serviceWorker), 'Private chat data is never cached by the service worker');
