@@ -6,3 +6,34 @@
 .sr-empty-icon svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .sr-file-icon { display:inline-grid; place-items:center; width:26px; height:26px; margin-right:7px; border-radius:8px; background:#eaf5ed; color:#1a805b; vertical-align:middle; }
 .sr-file-icon svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+/* Study Rooms — consistent dark theme */
+:root[data-theme="dark"] .sr-panel,
+:root[data-theme="dark"] .sr-auth,
+:root[data-theme="dark"] .sr-room,
+:root[data-theme="dark"] .sr-composer { background:#192a21; border-color:#344b3c; color:#e1eee5; }
+:root[data-theme="dark"] .sr-auth h3,
+:root[data-theme="dark"] .sr-chat-head h3,
+:root[data-theme="dark"] .sr-room strong { color:#e0eee5; }
+:root[data-theme="dark"] .sr-muted,
+:root[data-theme="dark"] .sr-room small,
+:root[data-theme="dark"] .sr-field label { color:#a3b7a9; }
+:root[data-theme="dark"] .sr-field input,
+:root[data-theme="dark"] .sr-composer textarea { background:#101d16; border-color:#3b5444; color:#e3efe7; }
+:root[data-theme="dark"] .sr-room.active { background:#203b2e; border-color:#398666; }
+:root[data-theme="dark"] .sr-chat-head { border-color:#334a3b; }
+:root[data-theme="dark"] .sr-chat-body { background:linear-gradient(#14221a,#18281f); }
+:root[data-theme="dark"] .sr-message { background:#203329; border-color:#3a5142; }
+:root[data-theme="dark"] .sr-message.mine { background:#1d4434; border-color:#35664f; }
+:root[data-theme="dark"] .sr-message p { color:#e0ebe3; }
+:root[data-theme="dark"] .sr-message time { color:#9bb0a1; }
+:root[data-theme="dark"] .sr-btn.soft,
+:root[data-theme="dark"] .sr-btn.outline { background:#263d30; color:#c5dfcf; border-color:#415a49; }
+:root[data-theme="dark"] .sr-error { background:#43282a; color:#ffb8b8; border-color:#694247; }
+:root[data-theme="dark"] .sr-ok { background:#1e3d2d; color:#a7dfb8; }
+:root[data-theme="dark"] .sr-code { background:#203b2e; color:#b7e4c6; border-color:#497b5c; }
+:root[data-theme="dark"] .sr-status { background:#203d30; color:#a7dfbd; }
+:root[data-theme="dark"] .sr-member { background:#263c2f; color:#bfd7c7; }
+:root[data-theme="dark"] .sr-file { border-color:#344b3c; color:#dcebe1; }
+:root[data-theme="dark"] .sr-empty-icon { background:#203d30; color:#a5deb9; border-color:#385846; }
+:root[data-theme="dark"] .sr-file-icon { background:#203d30; color:#a5deb9; }
