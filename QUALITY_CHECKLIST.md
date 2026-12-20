@@ -24,6 +24,9 @@ Run this checklist on a Cloudflare Preview deployment before promoting changes t
 - [ ] Start the Activity Stopwatch; verify it counts upward from 00:00:00.
 - [ ] Pause, resume, save and reset the Stopwatch; confirm only saved time reaches the Activity Log.
 - [ ] Import MCQs by paste and CSV; confirm subject/topic/year metadata is retained.
+- [ ] Bulk-add MCQs into a new folder; confirm questions with problems are listed and not saved.
+- [ ] Select questions, move them, delete them in bulk, then restore them from the Recycle Bin.
+- [ ] Delete a folder both ways (keep questions / send questions to Recycle Bin).
 - [ ] Complete a timed exam; verify score, answer review, subject analysis and history.
 - [ ] Verify that empty datasets show useful empty states instead of broken charts.
 

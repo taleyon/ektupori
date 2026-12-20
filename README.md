@@ -29,7 +29,7 @@ A GitHub commit is not proof of a successful Cloudflare deployment. Check the Cl
 - Universal Search across PDFs, notes, MCQs, vocabulary, jobs and Student Life records
 - Browser storage health and persistent-storage request controls
 - PDF Library and reading tools
-- Question Bank, MCQ Studio, timed exams and exam analysis
+- Question Bank with folders and sub-folders, bulk add/move/tag/delete, 30-day Recycle Bin, MCQ Studio, timed exams (by folder, subject or year) and exam analysis
 - BCS syllabus, revision and mistake tracking
 - Vocabulary and newspaper reading
 - Current Affairs archive and formula library
@@ -62,6 +62,7 @@ Run the no-dependency release checks:
 
 ```bash
 node scripts/validate-release.mjs
+node scripts/test-mcq-parser.mjs
 ```
 
 A GitHub Actions workflow runs the same validation on pushes to `main` and on pull requests. Passing static checks does not replace real browser testing. See [QUALITY_CHECKLIST.md](./QUALITY_CHECKLIST.md).

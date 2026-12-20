@@ -18,3 +18,5 @@ jobs:
           node-version: 20
       - name: Validate application scripts, assets and critical safeguards
         run: node scripts/validate-release.mjs
+      - name: Test bulk MCQ parser
+        run: node scripts/test-mcq-parser.mjs

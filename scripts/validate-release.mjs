@@ -17,6 +17,7 @@ const uiIcons = read('ui-icons.js');
 const studentSuite = read('student-suite.js');
 const studentRooms = read('student-rooms.js');
 const mcqStudio = read('mcq-easy.js');
+const mcqLibrary = read('mcq-library.js');
 const preferences = read('preferences.js');
 const styles = [
   'preferences.css',
@@ -24,6 +25,7 @@ const styles = [
   'student-suite.css',
   'student-rooms.css',
   'mcq-easy.css',
+  'mcq-library.css',
   'ui-icons.css'
 ];
 
@@ -36,6 +38,7 @@ parseJavaScript(uiIcons, 'ui-icons.js');
 parseJavaScript(studentSuite, 'student-suite.js');
 parseJavaScript(studentRooms, 'student-rooms.js');
 parseJavaScript(mcqStudio, 'mcq-easy.js');
+parseJavaScript(mcqLibrary, 'mcq-library.js');
 parseJavaScript(preferences, 'preferences.js');
 parseJavaScript(serviceWorker, 'sw.js');
 
@@ -101,6 +104,9 @@ check(html.includes('function topicBreakdownHTML(') && html.includes('const topi
 check(html.includes('async function renderStorageHealth()') && html.includes('request-storage-persist'), 'Browser storage health and persistence controls are present');
 check(html.includes('const PAGE_STORE_MAP=') && html.includes('await refreshPageData(currentPage)'), 'Core navigation loads page-specific IndexedDB stores');
 check(studentSuite.includes('await refreshPageData(currentPage)'), 'Student Life uses page-specific data loading');
+
+check(html.includes('function bulkWrite(') && mcqLibrary.includes('window.questionBankHTML='), 'Question Bank library is wired to atomic bulk writes');
+check(html.includes('trashedQuestions=all.filter') && html.includes('id="examFolder"'), 'Recycle Bin is excluded from questions and exams can be filtered by folder');
 
 const darkClassSelectors = styles
   .flatMap((name) => [...read(name).matchAll(/\.dark\s+[^{,]+/g)].map((match) => `${name}: ${match[0]}`));
