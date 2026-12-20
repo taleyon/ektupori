@@ -251,6 +251,8 @@ body{background:radial-gradient(ellipse at 80% 0%,#e3f2e3 0,transparent 40%),var
  #content:has(> .brand-hero) .stat-card,#content:has(> .brand-hero) .quick-action{transition:none}
 }
 </style>
+<script id="ep-preference-bootstrap">try{document.documentElement.dataset.theme=localStorage.getItem("ektupori-theme")==="dark"?"dark":"light";}catch(e){}</script>
+<link rel="stylesheet" href="./preferences.css">
 </head>
 <body>
 <div class="app">
@@ -312,7 +314,7 @@ body{background:radial-gradient(ellipse at 80% 0%,#e3f2e3 0,transparent 40%),var
 <main class="main">
   <header class="topbar">
     <div><div class="page-title" id="pageTitle">ড্যাশবোর্ড</div><div class="page-subtitle" id="pageSubtitle">আজকের পড়াশোনার অগ্রগতি এক নজরে</div></div>
-    <div class="top-actions"><div class="date-chip" id="todayLabel"></div><button class="btn btn-teal" id="pwaInstallBtn" type="button" title="এই অ্যাপটি ডিভাইসে Install করো">↧ অ্যাপ ইনস্টল</button><button class="btn btn-outline" data-action="backup">⇩ Backup</button><button class="btn btn-primary" data-action="add-pdf">＋ PDF যোগ করো</button></div>
+    <div class="top-actions"><label class="pref-language" title="Language"><span class="pref-language-icon" aria-hidden="true">文</span><select id="languageSelect" aria-label="Language"><option value="bn">বাংলা</option><option value="en">English</option></select></label><button class="pref-theme-btn" id="themeToggleBtn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"></path></svg><span id="themeToggleLabel">Dark mode</span></button><div class="date-chip" id="todayLabel"></div><button class="btn btn-teal" id="pwaInstallBtn" type="button" title="এই অ্যাপটি ডিভাইসে Install করো">↧ অ্যাপ ইনস্টল</button><button class="btn btn-outline" data-action="backup">⇩ Backup</button><button class="btn btn-primary" data-action="add-pdf">＋ PDF যোগ করো</button></div>
   </header>
   <section class="content" id="content"></section>
 </main>
@@ -671,6 +673,7 @@ document.getElementById('modalBackdrop').addEventListener('click',e=>{if(e.targe
 <script src="./student-rooms.js"></script>
 <link rel="stylesheet" href="./mcq-easy.css">
 <script src="./mcq-easy.js"></script>
+<script src="./preferences.js"></script>
 <script id="ektupori-pwa-runtime">
 (()=>{
   let installPromptEvent=null;
