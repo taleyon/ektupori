@@ -638,3 +638,16 @@
  .study-plan-empty { min-height:45px; }
  .study-planner-head .panel-title { font-size:14px; }
 }
+
+
+.study-planner-head { flex-wrap:wrap; }
+.study-plan-week-nav { display:flex; align-items:center; gap:6px; margin-left:auto; }
+.study-plan-week-nav button { display:grid; place-items:center; width:29px; height:29px; border:1px solid #dce9df; border-radius:8px; background:#fff; color:#47775a; font-size:18px; line-height:1; }
+.study-plan-week-nav button:hover { border-color:#91b99c; background:#f1f8f2; }
+.study-plan-week-nav span { color:#73877a; font-size:9px; font-weight:800; white-space:nowrap; }
+:root[data-theme="dark"] .study-plan-week-nav button { background:#24382c; border-color:#405745; color:#b6d8c1; }
+:root[data-theme="dark"] .study-plan-week-nav button:hover { background:#2b4533; }
+:root[data-theme="dark"] .study-plan-week-nav span { color:#a4b8aa; }
+@media(max-width:760px) {
+ .study-plan-week-nav { order:3; width:100%; justify-content:flex-end; }
+}
