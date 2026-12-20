@@ -217,17 +217,17 @@
 :root[data-theme="dark"] .focus-clock-ring { background:conic-gradient(from -90deg,#e6a73f 0 var(--focus-progress,0%),#29473d var(--focus-progress,0%) 100%); box-shadow:0 15px 34px rgba(0,0,0,.23); }
 :root[data-theme="dark"] .focus-clock-core { background:radial-gradient(circle at 50% 25%,#243a36 0%,#1b302d 72%,#172a27 100%); box-shadow:inset 0 0 0 1px #355347; }
 :root[data-theme="dark"] .activity-live.activity-display { color:#e6f6e9; text-shadow:0 3px 0 rgba(0,0,0,.15); }
-:root[data-theme="dark"] .focus-clock-caption,.dark .focus-clock-note { color:#9eb8aa; }
+:root[data-theme="dark"] .focus-clock-caption,:root[data-theme="dark"] .focus-clock-note { color:#9eb8aa; }
 :root[data-theme="dark"] .focus-clock[data-state="running"] .focus-clock-core { background:radial-gradient(circle at 50% 25%,#29493c,#1b332d 74%); }
 :root[data-theme="dark"] .focus-clock[data-state="complete"] .activity-live { color:#f2c26d; }
-:root[data-theme="dark"] .focus-progress-track,.dark .goal-xp-track { background:#2a4137; }
+:root[data-theme="dark"] .focus-progress-track,:root[data-theme="dark"] .goal-xp-track { background:#2a4137; }
 :root[data-theme="dark"] .focus-progress-track span { background:linear-gradient(90deg,#1e9b70,#72d09c); }
 :root[data-theme="dark"] .focus-presets button { background:#21372e; color:#c8e1d1; border-color:#385747; }
 :root[data-theme="dark"] .focus-presets button.is-active { background:linear-gradient(145deg,#146a4d,#1d8d61); color:#fff; border-color:#2b9c70; }
 :root[data-theme="dark"] .focus-presets button small { color:#91b5a1; }
 :root[data-theme="dark"] .focus-presets button.is-active small { color:#d2f0de; }
-:root[data-theme="dark"] .focus-motivation,.dark .focus-tip-card { background:#1c2c3d; border-color:#34485a; color:#a9bdc9; }
-:root[data-theme="dark"] .focus-motivation-mark,.dark .focus-tip-icon { background:#263c51; color:#a8c6ee; }
+:root[data-theme="dark"] .focus-motivation,:root[data-theme="dark"] .focus-tip-card { background:#1c2c3d; border-color:#34485a; color:#a9bdc9; }
+:root[data-theme="dark"] .focus-motivation-mark,:root[data-theme="dark"] .focus-tip-icon { background:#263c51; color:#a8c6ee; }
 :root[data-theme="dark"] .focus-tip-card strong { color:#c1d8e8; }
 :root[data-theme="dark"] .focus-tip-card p { color:#92a9ba; }
 :root[data-theme="dark"] .activity-summary-card.study { background:linear-gradient(135deg,#1b4037,#1a382f); border-color:#315949; color:#91dfbd; }
@@ -246,7 +246,7 @@
 :root[data-theme="dark"] .goals-panel-symbol { background:#203e32; color:#95d5b0; }
 :root[data-theme="dark"] .goal-metric-card { background:#1b2c24; border-color:#30483a; }
 :root[data-theme="dark"] .goal-metric-head strong { color:#d1e5d8; }
-:root[data-theme="dark"] .goal-metric-head span,.dark .goal-metric-foot { color:#9bb1a2; }
+:root[data-theme="dark"] .goal-metric-head span,:root[data-theme="dark"] .goal-metric-foot { color:#9bb1a2; }
 :root[data-theme="dark"] .goal-metric-track { background:#30473a; }
 :root[data-theme="dark"] .goal-metric-ring { background:conic-gradient(#38a77a 0 var(--goal-complete,0%),#30473a var(--goal-complete,0%) 100%); }
 :root[data-theme="dark"] .goal-metric-ring:before { background:#1b2c24; }
