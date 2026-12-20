@@ -93,6 +93,8 @@ check(!/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(html), 'No personal email a
 check((html.match(/function getMailSettings\(\)/g) || []).length === 1, 'Mail settings accessor is defined once');
 
 check(html.includes('function buildGlobalSearchIndex()') && html.includes('openGlobalSearch()'), 'Universal Search is wired into the study workspace');
+check(html.includes('function studyPlannerHTML()') && html.includes('if(e.target.id===\'studyPlanForm\')'), 'Weekly Study Plan form and save handler are present');
+check(html.includes('function topicBreakdownHTML(') && html.includes('const topic=String(q.topic||\'\').trim()'), 'Topic analytics only uses explicit question topic tags');
 check(html.includes('async function renderStorageHealth()') && html.includes('request-storage-persist'), 'Browser storage health and persistence controls are present');
 check(html.includes('const PAGE_STORE_MAP=') && html.includes('await refreshPageData(currentPage)'), 'Core navigation loads page-specific IndexedDB stores');
 check(studentSuite.includes('await refreshPageData(currentPage)'), 'Student Life uses page-specific data loading');
