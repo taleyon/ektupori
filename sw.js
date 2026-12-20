@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ektupori-bcs-shell-v22';
+const CACHE_NAME = 'ektupori-bcs-shell-v23';
 const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
@@ -15,6 +15,14 @@ const APP_SHELL = [
   './ui-icons.js',
   './ui-icons.css',
   './experience.css',
+  './theme.css',
+  './workspace.js',
+  './reader.js',
+  './i18n.js',
+  './vendor/fonts/anek-bangla-bengali-wght-normal.woff2',
+  './vendor/fonts/anek-bangla-latin-wght-normal.woff2',
+  './vendor/pdfjs/pdf.min.mjs',
+  './vendor/pdfjs/pdf.worker.min.mjs',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -22,12 +30,12 @@ const APP_SHELL = [
   './icons/favicon-32.png'
 ];
 
-const STATIC_ASSET_RE = /\.(?:css|js|mjs|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf|otf)$/i;
+const STATIC_ASSET_RE = /\.(?:css|js|mjs|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf|otf|pfb)$/i;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(APP_SHELL);
+    await cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });
@@ -97,6 +105,17 @@ self.addEventListener('fetch', event => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const cached = await cache.match(request, { ignoreSearch: true });
+
+    // App code must match index.html, which is always fetched fresh. Use the network for
+    // scripts and styles, and fall back to the cache when offline or slow. Bundled
+    // libraries never change under the same cache name, so they are served from the cache.
+    if ((request.destination === 'script' || request.destination === 'style') && !url.pathname.includes('/vendor/')) {
+      const fresh = fetch(request, { cache: 'no-cache' }).then(response => cacheSuccessfulResponse(cache, request, response));
+      event.waitUntil(fresh.catch(() => null));
+      if (!cached) return fresh.catch(() => Response.error());
+      const slow = new Promise(resolve => setTimeout(() => resolve(cached), 4000));
+      return Promise.race([fresh.catch(() => cached), slow]);
+    }
 
     if (cached) {
       // Serve immediately, then refresh the cached copy for the next visit.

@@ -19,6 +19,9 @@ const studentRooms = read('student-rooms.js');
 const mcqStudio = read('mcq-easy.js');
 const mcqLibrary = read('mcq-library.js');
 const preferences = read('preferences.js');
+const workspace = read('workspace.js');
+const reader = read('reader.js');
+const interfaceText = read('i18n.js');
 const styles = [
   'preferences.css',
   'experience.css',
@@ -26,7 +29,8 @@ const styles = [
   'student-rooms.css',
   'mcq-easy.css',
   'mcq-library.css',
-  'ui-icons.css'
+  'ui-icons.css',
+  'theme.css'
 ];
 
 function parseJavaScript(source, label) {
@@ -40,6 +44,9 @@ parseJavaScript(studentRooms, 'student-rooms.js');
 parseJavaScript(mcqStudio, 'mcq-easy.js');
 parseJavaScript(mcqLibrary, 'mcq-library.js');
 parseJavaScript(preferences, 'preferences.js');
+parseJavaScript(workspace, 'workspace.js');
+parseJavaScript(reader, 'reader.js');
+parseJavaScript(interfaceText, 'i18n.js');
 parseJavaScript(serviceWorker, 'sw.js');
 
 const inlineScriptPattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
@@ -82,12 +89,23 @@ const studentIconNames = [...studentIconMap[1].matchAll(/:'([A-Za-z][A-Za-z0-9]*
 const missingStudentIcons = [...new Set(studentIconNames)].filter((name) => !symbolIds.has(name));
 check(missingStudentIcons.length === 0, `Student Life icon mappings have SVG symbols (missing: ${missingStudentIcons.join(', ') || 'none'})`);
 
-const activityStart = html.indexOf('function activityHTML(){');
-const activityEnd = html.indexOf('function getMailSettings(){', activityStart);
-const activityBlock = html.slice(activityStart, activityEnd);
-check(activityStart >= 0 && activityEnd > activityStart, 'Activity Timer renderer exists');
-check(activityBlock.includes('ELAPSED TIME') && activityBlock.includes('clockText(seconds)'), 'Activity Timer is an elapsed stopwatch');
-check(!/targetSeconds|activityRemaining\(|focus-preset|SESSION COMPLETE|Saved sessions today/.test(activityBlock), 'Activity Timer has no countdown or session counter');
+const activityStart = workspace.indexOf('window.activityHTML=function(){');
+const activityBlock = workspace.slice(activityStart, workspace.indexOf('window.', activityStart + 10));
+check(activityStart >= 0, 'Study timer renderer exists');
+check(!/targetSeconds|activityRemaining\(|focus-preset/.test(activityBlock), 'Study timer counts up and has no countdown');
+for (const name of ['dashboardHTML', 'subjectsHTML', 'libraryHTML', 'calendarHTML', 'startStudy']) {
+  check(workspace.includes(`window.${name}=`), `Workspace provides ${name}`);
+}
+check(reader.includes('window.ektuReader='), 'PDF reader is available');
+
+// Every translation line needs a source and a translation, and the same numbers on both sides.
+const textWindow = {};
+vm.runInNewContext(interfaceText, { window: textWindow });
+const badText = textWindow.EKTU_TEXT.filter((line) => line.length < 2 || line.length > 3 || line.some((part) => !part.trim()));
+check(textWindow.EKTU_TEXT.length > 500 && badText.length === 0, `Interface text is complete in both languages (bad lines: ${badText.map((x) => x[0]).join('; ') || 'none'})`);
+const shellList = new Set(shellAssets);
+const uncached = [...new Set(localAssetRefs)].filter((asset) => /\.(?:js|css)$/.test(asset) && !shellList.has(asset));
+check(uncached.length === 0, `Every linked script and style works offline (missing: ${uncached.join(', ') || 'none'})`);
 
 check(html.includes('function validateAndPrepareBackup('), 'Backup restore validates data before modifying storage');
 check(html.includes('function restoreStoresAtomically('), 'Backup restore uses one atomic IndexedDB transaction');

@@ -28,7 +28,10 @@ A GitHub commit is not proof of a successful Cloudflare deployment. Check the Cl
 
 - Universal Search across PDFs, notes, MCQs, vocabulary, jobs and Student Life records
 - Browser storage health and persistent-storage request controls
-- PDF Library and reading tools
+- My Subjects: one coloured exercise book per subject with its PDFs, classes, MCQs, syllabus, notes and mistakes
+- PDF Library with automatic covers, and a pdf.js reader (continuous pages, thumbnails, paper/sepia/night, highlights, notes, bookmarks, automatic progress)
+- Video classes by subject with resume, timed notes and bulk add
+- MCQ study mode (question by question, with explanations) besides timed exams
 - Question Bank with folders and sub-folders, bulk add/move/tag/delete, 30-day Recycle Bin, MCQ Studio, timed exams (by folder, subject or year) and exam analysis
 - BCS syllabus, revision and mistake tracking
 - Vocabulary and newspaper reading
@@ -37,6 +40,13 @@ A GitHub commit is not proof of a successful Cloudflare deployment. Check the Cl
 - Student Life: GPA, lab reports, assignments, routine, habits, career, finance, document vault and research
 - Job deadline tracking and reminder configuration
 - Optional Study Rooms collaboration backend
+
+## Interface code
+
+- `theme.css` holds the visual system and loads last. `workspace.js` draws the dashboard, subjects, PDF shelf, classes, timer, calendar and study mode. `reader.js` is the PDF reader.
+- `i18n.js` holds the interface text in Bangla and English. Add one line there for every new label. New components can use `L(bangla, english)` in `workspace.js` instead.
+- User data must sit inside an element with `data-preserve-language` so it is never translated.
+- `vendor/` contains pdf.js (Apache-2.0) and the Anek Bangla font (OFL). Both work offline.
 
 ## Data, privacy and backups
 

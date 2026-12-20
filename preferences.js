@@ -337,11 +337,11 @@
 
   const SKIP_SELECTOR = [
     'script','style','textarea','input','[contenteditable="true"]',
-    '.brand','.brand-hero','.book-name','.row-title','.row-sub','.note-title','.note-preview',
+    '.book-name','.row-title','.note-title','.note-preview',
     '.todo-text','.vocab-word','.vocab-meaning','.quiz-question','.option','.reader-book-title',
     '.reader-note-item p','.job-title','.job-org','.question-text','.mcq-question',
     '.user-content','.user-data','.sr-room-message','.sr-message-text',
-    '[data-preserve-language]'
+    '[data-preserve-language]','.textLayer','.calc-key','.tool-pad'
   ].join(',');
 
   const originalText = new WeakMap();
@@ -360,32 +360,79 @@
     return !!(parent && parent.closest(SKIP_SELECTOR));
   }
 
+  // Whole strings only. Numbers inside a string become "#", so one entry covers every count and date.
+  // Pairs come from DICT and from i18n.js and work in both directions.
+  const NUMBER = /[0-9\u09E6-\u09EF]+(?:[.,:][0-9\u09E6-\u09EF]+)*/g;
+  const toBangla = text => text.replace(/[0-9]/g, d => '\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF'[d]);
+  const toLatin = text => text.replace(/[\u09E6-\u09EF]/g, d => String('\u09E6\u09E7\u09E8\u09E9\u09EA\u09EB\u09EC\u09ED\u09EE\u09EF'.indexOf(d)));
+  const hasBangla = text => /[\u0980-\u09FF]/.test(text);
+  const toEnglish = new Map();
+  const toBn = new Map();
+  function addPair(bn, en) {
+    const a = norm(bn).replace(NUMBER, '#');
+    const b = norm(en).replace(NUMBER, '#');
+    if (hasBangla(bn) && !hasBangla(en)) { toEnglish.set(a, norm(en)); if (!toBn.has(b)) toBn.set(b, norm(bn)); }
+  }
+  Object.keys(DICT).forEach(bn => addPair(bn, DICT[bn]));
+  // i18n.js entries are added last so they win over the older list above.
+  (window.EKTU_TEXT || []).forEach(([source, other, better]) => {
+    const key = norm(source).replace(NUMBER, '#');
+    if ((hasBangla(source) || better) && !hasBangla(other)) {
+      toEnglish.set(key, other);
+      if (better) toBn.set(key, better);
+      const english = norm(other).replace(NUMBER, '#');
+      if (!toBn.has(english)) toBn.set(english, better || source);
+    } else {
+      toBn.set(key, other);
+      if (hasBangla(other)) toEnglish.set(norm(other).replace(NUMBER, '#'), source);
+    }
+  });
+  for (let month = 0; month < 12; month += 1) {
+    for (const style of ['long', 'short']) {
+      const day = new Date(2024, month, 15);
+      addPair(day.toLocaleDateString('bn-BD', { month: style }), day.toLocaleDateString('en-GB', { month: style }));
+    }
+  }
+  // A bare number is only ever a number: "8" must not pick up a counter word.
+  toBn.delete('#');
+  function lookup(text) {
+    const numbers = text.match(NUMBER) || [];
+    const found = (language === 'en' ? toEnglish : toBn).get(text.replace(NUMBER, '#'));
+    if (found === undefined) return undefined;
+    let i = 0;
+    return found.replace(/#|\{(\d)\}/g, (m, at) => (at === undefined ? numbers[i++] : numbers[at - 1]) ?? '').replace(NUMBER, n => n);
+  }
+  const digits = text => language === 'en' ? toLatin(text) : text.replace(/(^|[^A-Za-z0-9#.\/_-])([0-9]+(?:[.,:][0-9]+)*)(?![A-Za-z0-9_])/g, (m, before, n) => before + toBangla(n));
   function translateValue(value) {
     const raw = String(value == null ? '' : value);
     const key = norm(raw);
-    if (!key) return raw;
-    if (Object.prototype.hasOwnProperty.call(DICT, key)) {
-      return raw.replace(key, DICT[key]);
-    }
-    let output = raw;
-    const keys = Object.keys(DICT).sort((a,b) => b.length - a.length);
-    for (const source of keys) {
-      if (source.length < 3 || !output.includes(source)) continue;
-      output = output.split(source).join(DICT[source]);
-    }
-    return output;
+    if (!key || /^https?:/.test(key)) return raw;
+    const swap = text => raw.replace(key, () => text);
+    const whole = lookup(key);
+    if (whole !== undefined) return swap(digits(whole));
+    const date = key.match(/^([0-9\u09E6-\u09EF]+) (\S+?),? ([0-9\u09E6-\u09EF]{4})$/);
+    if (date) { const month = lookup(date[2]); return swap(digits(date[1] + ' ' + (month || date[2]) + (language === 'en' ? ' ' : ', ') + date[3])); }
+    const short = key.match(/^([0-9\u09E6-\u09EF]+) (\S+)$/);
+    if (short && lookup(short[2])) return swap(digits(short[1] + ' ' + lookup(short[2])));
+    const latest = key.match(/^সর্বশেষ (.+)$/);
+    if (latest) return swap((language === 'en' ? 'last on ' : 'সর্বশেষ ') + translateValue(latest[1]));
+    const joined = key.match(/ \u00B7 /) || key.match(/ \u2013 | \/ /);
+    if (joined) return swap(key.split(joined[0]).map(part => part && translateValue(part)).join(joined[0]));
+    return swap(digits(key));
   }
 
+  // The app rewrites some nodes in place (counters, labels), so remember what we wrote and treat anything else as new source.
   function translateTextNode(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE || isProtected(node)) return;
-    if (!originalText.has(node)) originalText.set(node, node.nodeValue);
-    const source = originalText.get(node);
-    const target = language === 'en' ? translateValue(source) : source;
-    if (node.nodeValue !== target) node.nodeValue = target;
+    const seen = originalText.get(node);
+    const source = seen && node.nodeValue === seen.out ? seen.source : node.nodeValue;
+    const out = translateValue(source);
+    originalText.set(node, { source, out });
+    if (node.nodeValue !== out) node.nodeValue = out;
   }
 
   function translateAttributes(element) {
-    if (!element || element.nodeType !== Node.ELEMENT_NODE || element.matches(SKIP_SELECTOR)) return;
+    if (!element || element.nodeType !== Node.ELEMENT_NODE || element.closest('[data-preserve-language]')) return;
     const names = ['title','placeholder','aria-label'];
     let originals = originalAttrs.get(element);
     if (!originals) {
@@ -397,7 +444,7 @@
       if (!(name in originals)) originals[name] = element.getAttribute(name);
       const source = originals[name];
       if (source == null) continue;
-      const target = language === 'en' ? translateValue(source) : source;
+      const target = translateValue(source);
       if (element.getAttribute(name) !== target) element.setAttribute(name, target);
     }
   }
@@ -501,6 +548,7 @@
       translateTree(document.getElementById('content') || document.body);
       refreshDate();
     });
+    for (const name of ['confirm', 'prompt', 'alert']) { const native = window[name].bind(window); window[name] = (message, ...rest) => native(translateValue(message), ...rest); }
     refreshDate();
     window.ektuporiSetLanguage = setLanguage;
     window.ektuporiSetTheme = setTheme;

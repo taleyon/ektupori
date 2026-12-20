@@ -188,7 +188,7 @@ function parseEasyMcq(text){return parseTableMcq(text)||parseBlockMcq(text)}
 
 // Options are part of the identity: "কোনটি শুদ্ধ বানান?" is asked many times with different options.
 function mcqKey(q){return same(q.question)+"|"+[q.a,q.b,q.c,q.d].map(same).sort().join("|")}
-const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ep-icon-'+name+'"></use></svg>';
+const icon=name=>'<svg class="app-ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ep-icon-'+name+'"></use></svg>';
 const checkIcon='<svg class="mcqe-check-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#ep-icon-checkCircle"></use></svg> ';
 const choice=(action,iconName,title,text,cta)=>'<button type="button" class="mcqe-choice" data-mcq-easy="'+action+'"><span class="mcqe-icon">'+icon(iconName)+'</span><strong>'+title+'</strong><small>'+text+'</small><em>'+cta+'</em></button>';
 const modalHead=(title,sub)=>'<div class="modal-head"><div><h3>'+title+'</h3><div class="small muted">'+sub+'</div></div><button class="modal-close" data-action="close-modal" aria-label="Close">×</button></div>';
@@ -301,10 +301,9 @@ function check(text){
  preparePending(parsed);previewModal();
 }
 function injectStudio(){
- if(!["exam","questionbank"].includes(currentPage))return;
+ if(currentPage!=="questionbank")return;
  const content=document.getElementById("content");if(!content||content.querySelector(".mcqe-panel"))return;
  const panel=document.createElement("div");panel.innerHTML=mcqStudioHtml();content.insertBefore(panel.firstElementChild,content.firstChild);
- const oldPanel=content.querySelector("#mcqPaste")?.closest(".panel");if(oldPanel)oldPanel.style.display="none";
 }
 const previousRender=renderPage;
 renderPage=async function(){await previousRender();injectStudio()};

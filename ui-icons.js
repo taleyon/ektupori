@@ -27,9 +27,9 @@
     dashboard:'home',youtube:'playSquare',jobs:'briefcase',goals:'target',
     syllabus:'checkCircle',revisions:'repeat',mistakes:'puzzle',calendar:'calendar',
     library:'bookOpen',notes:'notebook',todos:'listChecks',exam:'clipboardCheck',
-    vocabulary:'book',analysis:'chart',questionbank:'library',currentaffairs:'newspaper',
+    vocabulary:'book',analysis:'chart',questionbank:'clipboardList',currentaffairs:'newspaper',
     newspapers:'newspaper',formulas:'sigma',aiassistant:'bot',settings:'wrench',
-    bdjobs:'briefcase',activity:'activity',studenthub:'sparkles',university:'graduation',
+    bdjobs:'briefcase',activity:'clock',subjects:'library',studenthub:'sparkles',university:'graduation',
     labstudio:'flask',assignments:'clipboardList',routine:'calendarClock',
     habits:'sprout',career:'briefcase',finance:'wallet',vault:'folderLock',
     research:'search',studyrooms:'users',classroom:'clipboardList'

@@ -133,7 +133,7 @@
   background: var(--panel);
   color: var(--ink);
 }
-.pref-language-icon { font-size: 15px; line-height: 1; color: var(--muted); }
+.pref-language-icon { font-size:15px; line-height: 1; color: var(--muted); }
 .pref-language select {
   width: auto;
   min-width: 82px;
@@ -142,7 +142,7 @@
   outline: 0;
   background: transparent;
   color: inherit;
-  font-size: 11px;
+  font-size:13px;
   font-weight: 750;
   cursor: pointer;
 }
@@ -157,7 +157,7 @@
   border-radius: 10px;
   background: var(--panel);
   color: var(--ink);
-  font-size: 11px;
+  font-size:13px;
   font-weight: 750;
   transition: .18s;
 }
@@ -184,13 +184,13 @@
   .top-actions { gap: 6px; }
   .pref-language { height: 34px; padding: 0 7px; }
   .pref-language-icon { display: none; }
-  .pref-language select { min-width: 68px; font-size: 10px; }
+  .pref-language select { min-width: 68px; font-size:12.5px; }
   .pref-theme-btn { min-height: 34px; padding: 0 8px; }
   .pref-theme-btn span { display: none; }
   .top-actions #pwaInstallBtn { display: none; }
 }
 @media(max-width:460px) {
   .topbar { padding-left: 9px; padding-right: 9px; }
-  .page-title { font-size: 15px; }
+  .page-title { font-size:15px; }
   .pref-language select { min-width: 62px; }
 }

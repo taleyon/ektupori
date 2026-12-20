@@ -7,18 +7,7 @@ const SX_DEFAULT_RULES=[
  {min:65,letter:'B+',gp:3.25},{min:60,letter:'B',gp:3.00},{min:55,letter:'B-',gp:2.75},
  {min:50,letter:'C+',gp:2.50},{min:45,letter:'C',gp:2.25},{min:40,letter:'D',gp:2.00},{min:0,letter:'F',gp:0.00}
 ];
-const SX_TITLES={
- studenthub:['Student Life Dashboard','University, learning, projects, career ও personal growth এক জায়গায়'],
- university:['University & GPA Planner','Credit অনুযায়ী GPA/CGPA হিসাব, grade scale ও future target'],
- labstudio:['Lab Report Studio','নিজের তথ্য দিয়ে সুন্দর A4 Lab Report Cover তৈরি ও PDF'],
- assignments:['Assignments & Projects','Assignment, project, submission deadline ও অগ্রগতি'],
- routine:['Class Routine & Attendance','সাপ্তাহিক রুটিন, উপস্থিতি ও attendance percentage'],
- habits:['Habit & Skill Tracker','দৈনিক অভ্যাস, reading goal ও skill development'],
- career:['Career & Scholarship Center','চাকরি, internship, scholarship ও higher study লক্ষ্য'],
- finance:['Student Finance','শিক্ষার্থীর আয়, খরচ ও মাসিক বাজেট'],
- vault:['Document Vault','সার্টিফিকেট, মার্কশিট, CV ও গুরুত্বপূর্ণ ফাইল'],
- research:['Research & Reference Library','Research paper, source link, citation ও project reference']
-};
+const SX_TITLES={studenthub:['স্টুডেন্ট লাইফ',''],university:['GPA হিসাব',''],labstudio:['ল্যাব রিপোর্ট',''],assignments:['অ্যাসাইনমেন্ট',''],routine:['রুটিন ও উপস্থিতি',''],habits:['অভ্যাস ও দক্ষতা',''],career:['ক্যারিয়ার ও স্কলারশিপ',''],finance:['খরচের হিসাব',''],vault:['ডকুমেন্ট',''],research:['রিসার্চ লাইব্রেরি','']};
 Object.assign(titles,SX_TITLES);
 const nav=document.querySelector('.sidebar .sidebar-bottom');
 if(nav&&!document.querySelector('[data-page="studenthub"]')){
@@ -76,7 +65,7 @@ function studentHubHTML(){
  sxCard('Today’s Habits',done+'/'+hab.length,'আজ সম্পন্ন অভ্যাস','⌁')+
  sxCard('Career Records',career,'Job, internship ও scholarship','▱')+
  '</div><div class="sx-grid"><div class="sx-card sx-span-12"><div class="sx-between"><div><h3>Student Modules</h3><div class="sx-muted">তোমার প্রয়োজনীয় বিভাগে প্রবেশ করো</div></div><span class="sx-chip">Personal workspace</span></div><div class="sx-grid" style="margin:14px 0 0">'+shortcuts.map(x=>'<div class="sx-span-4">'+sxNavCard(x[0],x[1],x[2],x[3])+'</div>').join('')+'</div></div></div>'+
- '<div class="sx-grid"><div class="sx-card sx-span-6"><h3>আসন্ন Assignment</h3>'+ (as.filter(x=>x.status!=='done').sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,4).map(x=>'<div class="sx-due"><b>'+esc(x.title)+'</b><div class="sx-muted">'+esc(x.course||'')+' · '+(x.due||'তারিখ নেই')+'</div></div>').join('')||sxEmpty('এখনো কোনো Assignment যোগ করা হয়নি।'))+'</div><div class="sx-card sx-span-6"><h3>University Snapshot</h3><p class="sx-muted">'+esc(sxProfile().university||'University name সেট করো')+' · '+esc(sxProfile().program||'Program')+'</p><div class="sx-progress"><span style="width:'+Math.min(100,st.total?st.current/4*100:0)+'%"></span></div><div class="sx-muted" style="margin-top:8px">CGPA progress · '+(st.total?sxFmt(st.current):'—')+' / 4.00</div><div style="margin-top:14px">'+sxButton('GPA Planner খুলো','goto-university','soft')+'</div></div></div>';
+ '<div class="sx-grid"><div class="sx-card sx-span-6"><h3>আসন্ন Assignment</h3>'+ (as.filter(x=>x.status!=='done').sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,4).map(x=>'<div class="sx-due"><b>'+esc(x.title)+'</b><div class="sx-muted">'+esc(x.course||'')+' · '+(x.due||'তারিখ নেই')+'</div></div>').join('')||sxEmpty('এখনো কোনো Assignment যোগ করা হয়নি।'))+'</div><div class="sx-card sx-span-6"><h3>University Snapshot</h3><p class="sx-muted">'+esc(sxProfile().university||'University name সেট করো')+' · '+esc(sxProfile().program||'Program')+'</p><div class="sx-progress"><span style="width:'+Math.min(100,st.total?st.current/4*100:0)+'%"></span></div><div class="sx-muted" style="margin-top:8px">CGPA progress · '+(st.total?sxFmt(st.current):'—')+' / 4.00</div><div style="margin-top:14px">'+sxButton('GPA Planner খুলো','goto-university','soft')+'</div></div></div>';
 }
 function universityHTML(){
  const p=sxProfile(),s=sxGpaStats(),courses=s.courses;
