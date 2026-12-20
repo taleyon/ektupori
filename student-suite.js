@@ -57,7 +57,7 @@ function sxGpaStats(){
  return {baseC,baseG,courseCredits,coursePoints,total,points,current,future,target,planned,required,projected,courses};
 }
 function sxIconMarkup(icon){
- const map={'🎓':'graduation','▤':'notebook','▣':'clipboardCheck','⌁':'activity','▱':'briefcase','৳':'wallet','⌕':'search','◎':'target','◫':'library','↗':'chart','＋':'plus','−':'minus','≡':'listChecks','✦':'sparkles','📚':'bookOpen','📖':'bookOpen','◷':'clock'};
+ const map={'🎓':'graduation','▤':'notebook','▣':'clipboardCheck','⌁':'activity','▱':'briefcase','৳':'wallet','⌕':'search','◎':'target','◫':'library','↗':'chart','＋':'plus','−':'minus','university':'graduation','Career':'briefcase','≡':'listChecks','✦':'sparkles','📚':'bookOpen','📖':'bookOpen','◷':'clock'};
  const name=map[String(icon||'')]||'sparkles';
  return '<svg class="app-ui-icon sx-app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ep-icon-'+name+'"></use></svg>';
 }
