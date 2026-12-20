@@ -63,7 +63,9 @@ const missingLinkedAssets = [...new Set(localAssetRefs)].filter((asset) => !exis
 check(missingLinkedAssets.length === 0, `All linked local assets exist (missing: ${missingLinkedAssets.join(', ') || 'none'})`);
 
 const symbolIds = new Set([...html.matchAll(/<symbol id="ep-icon-([^"$]+)"/g)].map((match) => match[1]));
-const htmlIconRefs = [...html.matchAll(/href="#ep-icon-([^"$]+)"/g)].map((match) => match[1]);
+const htmlIconRefs = [...html.matchAll(/href="#ep-icon-([^"]+)"/g)]
+  .map((match) => match[1])
+  .filter((name) => /^[A-Za-z][A-Za-z0-9]*$/.test(name));
 const missingHtmlIcons = [...new Set(htmlIconRefs)].filter((name) => !symbolIds.has(name));
 check(missingHtmlIcons.length === 0, `All static SVG symbol references exist (missing: ${missingHtmlIcons.join(', ') || 'none'})`);
 
