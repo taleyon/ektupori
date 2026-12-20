@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ektupori-bcs-shell-v20';
+const CACHE_NAME = 'ektupori-bcs-shell-v21';
 const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
