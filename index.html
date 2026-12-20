@@ -1099,7 +1099,7 @@ async function restoreBackup(file){
 }
 function downloadTemplate(){const csv='question,option_a,option_b,option_c,option_d,answer,explanation,subject,topic,year,source\n"বাংলাদেশের জাতীয় ফুল কোনটি?","শাপলা","গোলাপ","জবা","বেলি","A","শাপলা বাংলাদেশের জাতীয় ফুল।","বাংলাদেশ বিষয়াবলি","জাতীয় প্রতীক","৪৫তম BCS","BCS Preliminary"\n';const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BCS-MCQ-Template.csv';a.click();URL.revokeObjectURL(a.href)}
 async function action(action,el){const idv=el.dataset.id;switch(action){
-case'study-plan-toggle':{
+case'study-plan-week-prev':studyPlanWeekOffset--;await renderPage();break;case'study-plan-week-next':studyPlanWeekOffset++;await renderPage();break;case'study-plan-toggle':{
  const plan=allGoals.find(x=>x.id===idv&&x.type==='studyPlan');
  if(plan){await put('goals',{...plan,completed:!plan.completed,updatedAt:Date.now()});await renderPage()}
  break;
