@@ -20,7 +20,7 @@
     'go-exam':'clipboardCheck',
     'open-calculator':'calculator',
     'focus-translator':'languages',
-    'save-highlight':'bookmark'
+    'save-highlight':'notebook'
   };
 
   const pageMap = {
