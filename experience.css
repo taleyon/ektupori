@@ -1,0 +1,356 @@
+/* Ektu Pori — Focus, Calendar, Charts and Calculator experience layer */
+
+/* Shared hierarchy and premium card surfaces */
+.section-title { letter-spacing:-.35px; }
+.panel { border-radius:22px; box-shadow:0 12px 30px rgba(14,58,42,.055); }
+.panel-title { letter-spacing:-.15px; }
+.focus-kicker { color:#168b68; font-size:9px; font-weight:900; letter-spacing:1.65px; text-transform:uppercase; }
+.activity-page-head { margin-bottom:18px; }
+.activity-top-grid { grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr); gap:18px; align-items:stretch; }
+.focus-panel { padding:24px; position:relative; overflow:hidden; }
+.focus-panel:before { content:""; position:absolute; width:310px; height:310px; border-radius:50%; right:-170px; top:-190px; background:radial-gradient(circle,rgba(27,154,109,.12),transparent 68%); pointer-events:none; }
+.focus-panel-heading,.activity-summary-head { display:flex; align-items:center; justify-content:space-between; gap:12px; position:relative; z-index:1; }
+.focus-panel-heading .panel-title { font-size:16px; margin-top:3px; }
+.focus-session-chip { padding:7px 11px; border:1px solid #d9eae0; border-radius:999px; background:#f2faf5; color:#297456; font-size:10px; font-weight:850; letter-spacing:.2px; }
+.focus-stage { margin:17px 0 20px; padding:17px 18px 15px; border:1px solid #e2eee6; border-radius:20px; background:linear-gradient(145deg,#f7fcf8,#eff8f1 64%,#f4faf4); }
+.focus-stage-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.focus-mode-label { display:inline-flex; align-items:center; gap:7px; color:#267354; font-size:10px; font-weight:900; letter-spacing:1.25px; }
+.focus-mode-label svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.activity-status { font-size:9px; font-weight:900; letter-spacing:1px; color:#71877a; }
+.focus-clock { width:min(100%,310px); aspect-ratio:1; margin:5px auto 7px; display:grid; place-items:center; position:relative; }
+.focus-clock-ring { width:100%; height:100%; border-radius:50%; padding:11px; display:grid; place-items:center; background:conic-gradient(from -90deg,#f1a83d 0 var(--focus-progress,0%),#dcebe0 var(--focus-progress,0%) 100%); box-shadow:0 15px 34px rgba(31,111,74,.12),inset 0 0 0 1px rgba(255,255,255,.7); transition:background .3s ease; }
+.focus-clock-core { width:100%; height:100%; border-radius:50%; background:radial-gradient(circle at 50% 25%,#fff 0%,#f7fcf8 68%,#eaf5ed 100%); box-shadow:inset 0 0 0 1px #e0ece3,0 3px 12px rgba(27,74,47,.05); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:18px; }
+.focus-clock-caption { color:#809589; font-size:10px; font-weight:900; letter-spacing:2.2px; }
+.activity-live.activity-display { color:#123f31; font-size:clamp(53px,7vw,76px); font-weight:950; line-height:1.07; letter-spacing:-3px; font-variant-numeric:tabular-nums; padding:10px 0 5px; text-shadow:0 3px 0 rgba(15,72,48,.04); white-space:nowrap; }
+.focus-clock-note { color:#789184; font-size:11px; font-weight:650; max-width:230px; line-height:1.45; }
+.focus-clock[data-state="running"] .focus-clock-ring { box-shadow:0 0 0 8px rgba(30,143,98,.055),0 17px 42px rgba(21,139,92,.17); }
+.focus-clock[data-state="running"] .focus-clock-core { background:radial-gradient(circle at 50% 25%,#fff 0%,#f1fbf4 70%,#e3f5e8 100%); }
+.focus-clock[data-state="complete"] .focus-clock-ring { background:conic-gradient(#e8a33b 0 100%); }
+.focus-clock[data-state="complete"] .activity-live { color:#bc7c24; }
+.focus-progress-copy { display:flex; justify-content:space-between; gap:10px; color:#7a9084; font-size:10px; font-weight:750; }
+.focus-progress-track,.goal-xp-track { height:7px; border-radius:99px; overflow:hidden; background:#dfece3; margin-top:7px; }
+.focus-progress-track span,.goal-xp-track span { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#168861,#59bd89); transition:width .35s ease; }
+.focus-presets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:15px; }
+.focus-presets button { min-height:46px; padding:7px 8px; border:1px solid #dceae1; border-radius:12px; background:#fff; color:#436454; font-size:12px; font-weight:900; transition:.18s; }
+.focus-presets button small { display:block; margin-top:3px; color:#91a196; font-size:9px; font-weight:650; }
+.focus-presets button:hover:not(:disabled) { border-color:#8abca0; transform:translateY(-1px); }
+.focus-presets button.is-active { border-color:#167d59; background:linear-gradient(145deg,#126d4d,#1c8b63); color:#fff; box-shadow:0 6px 14px rgba(19,123,83,.2); }
+.focus-presets button.is-active small { color:#c9ead6; }
+.focus-presets button:disabled { opacity:.45; cursor:not-allowed; }
+.focus-fields { gap:11px; }
+.focus-actions { margin-top:2px; }
+.focus-actions .btn { min-height:46px; border-radius:12px; font-weight:850; letter-spacing:.1px; }
+.focus-actions .activity-toggle { background:linear-gradient(110deg,#126e4e,#1e946b); box-shadow:0 8px 18px rgba(20,124,83,.17); }
+.focus-actions .activity-stop { background:#edf6f0; color:#287452; border:1px solid #d8e8dd; }
+.focus-motivation { display:flex; align-items:flex-start; gap:10px; margin-top:16px; padding:12px 14px; border-radius:13px; background:#f4f8fd; color:#647e8a; font-size:11px; line-height:1.55; }
+.focus-motivation-mark { display:grid; place-items:center; width:23px; height:23px; flex:0 0 23px; border-radius:8px; background:#e3efff; color:#487ac1; font-weight:900; }
+.activity-summary-panel { padding:24px; }
+.activity-summary-head .panel-title { font-size:16px; margin-top:3px; }
+.summary-live-dot { width:9px; height:9px; border-radius:50%; background:#21a878; box-shadow:0 0 0 5px #e4f5eb; }
+.activity-summary-cards { display:grid; grid-template-columns:1fr; gap:12px; margin-top:20px; }
+.activity-summary-card { min-height:132px; padding:18px; border:1px solid transparent; border-radius:17px; position:relative; overflow:hidden; }
+.activity-summary-card:after { content:""; position:absolute; width:105px; height:105px; border-radius:50%; right:-26px; bottom:-48px; background:rgba(255,255,255,.44); }
+.activity-summary-card.study { background:linear-gradient(135deg,#eaf8f0,#dff3e8); border-color:#d0eadb; color:#177b59; }
+.activity-summary-card.waste { background:linear-gradient(135deg,#fff2f1,#fbe7e8); border-color:#f2d8da; color:#c45864; }
+.summary-card-label { display:flex; align-items:center; gap:8px; color:#718a7d; font-size:11px; font-weight:850; }
+.summary-card-label i { width:8px; height:8px; border-radius:50%; background:#23a877; }
+.waste .summary-card-label i { background:#e16b79; }
+.summary-card-value { margin-top:14px; font-size:clamp(27px,3vw,36px); font-weight:950; line-height:1; letter-spacing:-.7px; font-variant-numeric:tabular-nums; }
+.summary-card-foot { margin-top:9px; font-size:10px; color:#81988b; }
+.activity-summary-footer { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:17px 0; margin-top:17px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.activity-summary-footer div { display:flex; flex-direction:column; gap:6px; }
+.activity-summary-footer span { color:var(--muted); font-size:10px; }
+.activity-summary-footer strong { color:var(--ink); font-size:17px; font-weight:900; }
+.focus-tip-card { display:flex; gap:11px; align-items:flex-start; margin-top:17px; padding:14px; border:1px solid #e3ebf1; border-radius:14px; background:linear-gradient(135deg,#f5f9fd,#f7fafc); }
+.focus-tip-icon { width:33px; height:33px; flex:0 0 33px; display:grid; place-items:center; border-radius:11px; background:#e7f1fc; color:#4f7fb4; }
+.focus-tip-icon svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.focus-tip-card strong { display:block; color:#45657b; font-size:11px; }
+.focus-tip-card p { margin:5px 0 0; color:#80919c; font-size:10px; line-height:1.55; }
+.pro-trend-panel { padding:23px 24px 19px; margin-top:18px!important; overflow:hidden; }
+.pro-chart-heading { align-items:flex-end; }
+.pro-chart-heading .panel-title { font-size:16px; margin-top:3px; }
+.pro-chart-shell { width:100%; overflow:hidden; }
+.pro-trend-svg { display:block; width:100%; height:auto; min-height:245px; overflow:visible; }
+.activity-history-panel { margin-top:18px!important; padding:22px 24px; }
+.activity-history-panel .activity-row { padding:15px 4px; }
+.activity-history-panel .activity-row:hover { background:#f7fbf8; border-radius:10px; }
+.activity-history-panel .activity-row-title { font-size:13px; }
+.activity-history-panel .activity-row-sub { line-height:1.5; }
+
+/* Daily quests and game-like but restrained progress feedback */
+.goal-level-banner { display:flex; align-items:center; gap:20px; position:relative; overflow:hidden; padding:23px 26px; margin-bottom:18px; border-radius:22px; background:radial-gradient(circle at 88% 12%,rgba(246,181,77,.27),transparent 28%),linear-gradient(115deg,#0b3e31,#11664b 62%,#1d805b); color:#fff; box-shadow:0 17px 34px rgba(12,74,49,.16); }
+.goal-level-banner:after { content:""; position:absolute; width:235px; height:235px; right:4%; top:-155px; border:1px solid rgba(255,255,255,.12); border-radius:50%; box-shadow:0 0 0 25px rgba(255,255,255,.025),0 0 0 50px rgba(255,255,255,.018); pointer-events:none; }
+.goal-level-emblem { width:72px; height:72px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px; flex:0 0 72px; border:1px solid rgba(255,255,255,.22); border-radius:20px; background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.07)); box-shadow:inset 0 1px 0 rgba(255,255,255,.2); color:#ffcf79; font-size:12px; font-weight:950; }
+.goal-level-emblem svg { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.goal-level-copy { flex:1; min-width:0; position:relative; z-index:1; }
+.goal-level-kicker { color:#f3c77e; font-size:9px; font-weight:900; letter-spacing:1.6px; }
+.goal-level-copy h2 { margin:4px 0; color:#fff; font-size:22px; font-weight:950; }
+.goal-level-copy p { margin:0; color:#c4e2d0; font-size:10px; }
+.goal-level-copy .goal-xp-track { max-width:360px; height:6px; margin-top:12px; background:rgba(255,255,255,.16); }
+.goal-level-copy .goal-xp-track span { background:linear-gradient(90deg,#f7b649,#ffe09a); }
+.goal-level-copy small { display:block; margin-top:5px; color:#d6eadc; font-size:9px; }
+.goal-completion-ring,.goal-metric-ring { display:grid; place-items:center; flex:0 0 auto; width:78px; height:78px; border-radius:50%; background:conic-gradient(#f3b64e 0 var(--goal-complete,0%),rgba(255,255,255,.18) var(--goal-complete,0%) 100%); position:relative; z-index:1; }
+.goal-completion-ring:before,.goal-metric-ring:before { content:""; position:absolute; inset:6px; border-radius:50%; background:#145b43; }
+.goal-completion-ring>div { position:relative; display:flex; flex-direction:column; align-items:center; text-align:center; }
+.goal-completion-ring strong { font-size:17px; color:#fff; font-weight:950; line-height:1; }
+.goal-completion-ring span { margin-top:4px; color:#d5eadc; font-size:8px; line-height:1.15; }
+.goals-layout { grid-template-columns:minmax(0,1.1fr) minmax(350px,.9fr); gap:17px; }
+.goals-form-panel,.goals-progress-panel { padding:23px; }
+.goals-panel-heading { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:17px; }
+.goals-panel-heading .panel-title { font-size:15px; margin-top:4px; }
+.goals-panel-symbol { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; background:#eaf6ee; color:#16845e; }
+.goals-panel-symbol svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.goals-save-btn { min-height:43px; padding:10px 17px; border-radius:12px; box-shadow:0 7px 15px rgba(19,124,84,.15); }
+.goals-save-btn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.8; }
+.goals-progress-badge { padding:7px 10px; border-radius:10px; background:#e8f5ed; color:#247753; font-size:12px; font-weight:950; }
+.goal-metric-grid { display:grid; gap:11px; }
+.goal-metric-card { display:flex; align-items:center; gap:11px; padding:14px 12px; border:1px solid #e4ece6; border-radius:15px; background:#fbfdfb; }
+.goal-metric-icon { width:37px; height:37px; display:grid; place-items:center; flex:0 0 37px; border-radius:12px; background:#e9f6ee; color:#20825e; }
+.goal-metric-icon svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.goal-metric-card[data-tone="blue"] .goal-metric-icon { background:#edf3fb; color:#5479a9; }
+.goal-metric-card[data-tone="amber"] .goal-metric-icon { background:#fff4e2; color:#b7812d; }
+.goal-metric-main { flex:1; min-width:0; }
+.goal-metric-head { display:flex; justify-content:space-between; gap:9px; align-items:center; }
+.goal-metric-head strong { color:#284a39; font-size:11px; }
+.goal-metric-head span { color:#7f9186; font-size:9px; text-align:right; }
+.goal-metric-track { width:100%; height:7px; margin-top:8px; overflow:hidden; background:#e7eee9; border-radius:99px; }
+.goal-metric-track span { display:block; height:100%; background:linear-gradient(90deg,#14845b,#62bd8b); border-radius:99px; transition:width .35s ease; }
+.goal-metric-card[data-tone="blue"] .goal-metric-track span { background:linear-gradient(90deg,#507db8,#90b6e6); }
+.goal-metric-card[data-tone="amber"] .goal-metric-track span { background:linear-gradient(90deg,#d79a34,#f3c36e); }
+.goal-metric-foot { display:flex; justify-content:space-between; gap:6px; margin-top:5px; color:#8b9b90; font-size:8px; }
+.goal-metric-foot b { color:#69917a; font-size:8px; letter-spacing:.3px; }
+.goal-metric-ring { width:48px; height:48px; background:conic-gradient(#16875f 0 var(--goal-complete,0%),#e4eee7 var(--goal-complete,0%) 100%); }
+.goal-metric-ring:before { inset:4px; background:#fff; }
+.goal-metric-ring span { position:relative; color:#2d674d; font-size:9px; font-weight:950; }
+.goal-progress-note { display:flex; gap:8px; align-items:flex-start; margin-top:15px; padding:11px 12px; border-radius:12px; background:#f3f7fb; color:#758897; font-size:9px; line-height:1.55; }
+.goal-progress-note svg { width:15px; height:15px; flex:0 0 15px; fill:none; stroke:#6689a5; stroke-width:1.8; }
+
+/* Full month calendar */
+.calendar-page-head { margin-bottom:17px; }
+.calendar-hero { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:24px 27px; margin-bottom:16px; border-radius:21px; color:#fff; background:radial-gradient(circle at 83% 10%,rgba(246,185,87,.22),transparent 30%),linear-gradient(112deg,#0a3d31,#12644a 65%,#1b7958); box-shadow:0 14px 30px rgba(11,74,50,.13); }
+.calendar-hero-kicker { color:#f3c77e; font-size:9px; letter-spacing:1.7px; font-weight:900; }
+.calendar-hero h2 { margin:5px 0; color:#fff; font-size:25px; font-weight:950; letter-spacing:-.5px; }
+.calendar-hero p { margin:0; color:#c8e2d2; font-size:10px; line-height:1.5; }
+.calendar-nav { display:flex; align-items:center; gap:7px; flex:0 0 auto; }
+.calendar-nav-btn,.calendar-today-btn { min-width:37px; height:36px; border:1px solid rgba(255,255,255,.22); border-radius:10px; background:rgba(255,255,255,.1); color:#fff; font-size:21px; font-weight:700; }
+.calendar-nav-btn:hover:not(:disabled),.calendar-today-btn:hover { background:rgba(255,255,255,.2); }
+.calendar-nav-btn:disabled { opacity:.35; cursor:not-allowed; }
+.calendar-today-btn { padding:0 11px; font-size:10px; font-weight:850; }
+.calendar-stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:16px; }
+.calendar-stat-card { display:flex; align-items:center; gap:12px; min-width:0; padding:17px 15px; border:1px solid var(--line); border-radius:17px; background:var(--panel); box-shadow:0 8px 22px rgba(20,62,43,.045); }
+.calendar-stat-icon { width:38px; height:38px; flex:0 0 38px; border-radius:12px; display:grid; place-items:center; background:#e9f6ee; color:#21835f; }
+.calendar-stat-icon svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.calendar-stat-icon.blue { background:#edf3fb; color:#5579a9; }
+.calendar-stat-icon.amber { background:#fff3df; color:#b7812c; }
+.calendar-stat-icon.violet { background:#f2effb; color:#7764a7; }
+.calendar-stat-label { display:block; color:var(--muted); font-size:9px; font-weight:750; }
+.calendar-stat-card strong { display:block; margin-top:4px; color:var(--ink); font-size:20px; font-weight:950; letter-spacing:-.4px; white-space:nowrap; }
+.month-calendar-panel { padding:22px 23px 16px; }
+.month-calendar-panel .panel-title { margin-top:3px; }
+.calendar-legend { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end; color:var(--muted); font-size:8px; }
+.calendar-legend span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+.calendar-legend i { display:block; width:9px; height:9px; border-radius:3px; background:#edf2ee; border:1px solid #e0e8e1; }
+.calendar-legend .cal-level-1 { background:#d9f0e2; border-color:#c6e6d2; }
+.calendar-legend .cal-level-2 { background:#a9ddbf; border-color:#91d0ac; }
+.calendar-legend .cal-level-3 { background:#59b887; border-color:#45a978; }
+.calendar-legend .cal-level-4 { background:#167750; border-color:#116543; }
+.month-calendar { margin-top:16px; }
+.month-weekdays,.month-calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; }
+.month-weekdays { margin-bottom:8px; }
+.month-weekdays span { padding:7px 3px; text-align:center; color:#82958a; font-size:10px; font-weight:850; }
+.month-day-cell { min-height:73px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; gap:4px; overflow:hidden; padding:7px 3px 9px; border:1px solid #e6ede7; border-radius:12px; background:#fafcfb; transition:transform .16s,border-color .16s,box-shadow .16s; }
+.month-day-cell:not(.is-outside):not(.is-future):hover { transform:translateY(-2px); border-color:#7ec39d; box-shadow:0 6px 15px rgba(31,130,81,.09); }
+.month-day-number { display:grid; place-items:center; width:25px; height:25px; border-radius:8px; color:#405c4c; font-size:11px; font-weight:850; }
+.month-day-minutes { min-height:11px; color:#82958a; font-size:9px; font-weight:750; font-variant-numeric:tabular-nums; }
+.month-day-bar { position:absolute; bottom:7px; left:15%; right:15%; height:3px; border-radius:9px; background:rgba(35,112,74,.09); overflow:hidden; }
+.month-day-bar i { display:block; height:100%; border-radius:9px; background:#187d55; }
+.month-day-cell.level-1 { background:#eef8f1; border-color:#dcefe1; }
+.month-day-cell.level-2 { background:#d9f0e2; border-color:#c4e6d0; }
+.month-day-cell.level-2 .month-day-number,.month-day-cell.level-3 .month-day-number,.month-day-cell.level-4 .month-day-number { color:#174b35; }
+.month-day-cell.level-3 { background:#a9ddbf; border-color:#8dcea8; }
+.month-day-cell.level-4 { background:linear-gradient(145deg,#21885c,#126c49); border-color:#126c49; }
+.month-day-cell.level-4 .month-day-number,.month-day-cell.level-4 .month-day-minutes { color:#fff; }
+.month-day-cell.level-4 .month-day-bar { background:rgba(255,255,255,.22); }
+.month-day-cell.level-4 .month-day-bar i { background:#ffce78; }
+.month-day-cell.is-outside { opacity:.34; background:#f7f9f7; }
+.month-day-cell.is-future { background:#fbfcfb; }
+.month-day-cell.is-today { outline:2px solid #e8aa43; outline-offset:1px; }
+.month-day-cell.is-today .month-day-number { background:#e7a43d; color:#163d2d; }
+.calendar-footer { display:flex; justify-content:space-between; gap:12px; margin-top:14px; padding-top:13px; border-top:1px solid var(--line); color:var(--muted); font-size:9px; }
+
+/* Premium scientific calculator */
+.modal:has(.calculator-app) { width:min(520px,100%); padding:0; overflow:hidden; border:1px solid #dbe9df; background:#f8fbf8; }
+.calculator-app { padding:22px; background:linear-gradient(145deg,#f8fcf9,#f0f6f1); }
+.calculator-head { display:flex; align-items:center; gap:12px; margin-bottom:19px; }
+.calculator-brand-mark { display:grid; place-items:center; width:44px; height:44px; flex:0 0 44px; border-radius:14px; background:linear-gradient(145deg,#0d684b,#1b9469); color:#fff; box-shadow:0 8px 18px rgba(15,118,78,.2); }
+.calculator-brand-mark svg { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.calculator-head h3 { margin:0; color:#173f30; font-size:16px; font-weight:950; }
+.calculator-head p { margin:4px 0 0; color:#829389; font-size:9px; }
+.calculator-head .modal-close { margin-left:auto; background:#eaf1eb; color:#5f7468; border:1px solid #dde8df; }
+.calculator-mode-row { display:flex; align-items:center; gap:9px; margin-bottom:10px; }
+.calculator-mode-row label { color:#7d9084; font-size:9px; font-weight:900; letter-spacing:1px; }
+.calc-angle-select { min-width:78px!important; height:30px; padding:5px 23px 5px 9px!important; font-size:10px!important; font-weight:850; border-radius:8px!important; }
+.calc-status-pill { margin-left:auto; padding:5px 8px; border-radius:7px; background:#e5f3e9; color:#2b8059; font-size:8px; font-weight:900; letter-spacing:1px; }
+.calculator-display { padding:13px 15px 15px; margin-bottom:13px; border:1px solid #dbe9df; border-radius:15px; background:linear-gradient(145deg,#fff,#f5faf6); box-shadow:inset 0 1px 0 #fff,0 5px 13px rgba(16,63,40,.04); }
+.calculator-display label,.calc-result-label { color:#94a298; font-size:8px; font-weight:900; letter-spacing:1.2px; }
+.calculator-display .calc-screen { width:100%; min-height:40px; margin-top:3px; padding:5px 0; border:0; outline:0; background:transparent; color:#1c4935; font-size:19px; font-weight:750; text-align:right; box-shadow:none; }
+.calculator-display .calc-screen:focus { box-shadow:none; }
+.calc-result-label { display:block; margin-top:8px; text-align:right; }
+.calc-result-value { min-height:35px; margin-top:1px; color:#16855c; font-size:27px; font-weight:950; text-align:right; letter-spacing:-.7px; overflow-wrap:anywhere; }
+.calculator-keypad { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.calculator-keypad .calc-key { min-height:46px; border:1px solid #e0e9e2; border-radius:12px; background:#fff; color:#284b39; font-size:13px; font-weight:850; box-shadow:0 2px 0 #dfe8e1; transition:transform .12s,box-shadow .12s,border-color .12s; }
+.calculator-keypad .calc-key:hover { transform:translateY(-1px); border-color:#9dc6aa; box-shadow:0 4px 8px rgba(32,91,55,.09); }
+.calculator-keypad .calc-key:active { transform:translateY(1px); box-shadow:none; }
+.calculator-keypad .calc-key-function { background:#edf5f0; color:#2c7855; border-color:#dce9df; font-size:11px; }
+.calculator-keypad .calc-key-operator { background:#fff4e2; color:#a87427; border-color:#f0e2c9; font-size:16px; }
+.calculator-keypad .calc-key-utility { background:#f8eaea; color:#b75d65; border-color:#efd9dc; font-size:11px; }
+.calculator-keypad .calc-key-equals { background:linear-gradient(130deg,#0e704f,#1a9469); color:#fff; border-color:#0e704f; box-shadow:0 5px 12px rgba(16,126,83,.18); font-size:19px; }
+.calculator-foot { display:flex; justify-content:space-between; gap:10px; margin-top:13px; color:#89998f; font-size:8px; font-weight:750; }
+.calculator-helper { margin-top:11px; color:#8b9b91; font-size:9px; }
+
+/* Calculator launcher has a deliberate tool treatment */
+.nav-group-items [data-action="open-calculator"] .nav-icon { width:27px; min-width:27px; height:27px; border-radius:9px; background:#e7f3eb; color:#176d4e; display:grid; place-items:center; }
+.nav-group-items [data-action="open-calculator"] .nav-svg { width:17px; height:17px; color:#176d4e; stroke-width:2; }
+
+/* Dark mode */
+:root[data-theme="dark"] .focus-stage { background:linear-gradient(145deg,#182d2b,#1a302d 65%,#1c3330); border-color:#2c4b40; }
+:root[data-theme="dark"] .focus-clock-ring { background:conic-gradient(from -90deg,#e6a73f 0 var(--focus-progress,0%),#29473d var(--focus-progress,0%) 100%); box-shadow:0 15px 34px rgba(0,0,0,.23); }
+:root[data-theme="dark"] .focus-clock-core { background:radial-gradient(circle at 50% 25%,#243a36 0%,#1b302d 72%,#172a27 100%); box-shadow:inset 0 0 0 1px #355347; }
+:root[data-theme="dark"] .activity-live.activity-display { color:#e6f6e9; text-shadow:0 3px 0 rgba(0,0,0,.15); }
+:root[data-theme="dark"] .focus-clock-caption,.dark .focus-clock-note { color:#9eb8aa; }
+:root[data-theme="dark"] .focus-clock[data-state="running"] .focus-clock-core { background:radial-gradient(circle at 50% 25%,#29493c,#1b332d 74%); }
+:root[data-theme="dark"] .focus-clock[data-state="complete"] .activity-live { color:#f2c26d; }
+:root[data-theme="dark"] .focus-progress-track,.dark .goal-xp-track { background:#2a4137; }
+:root[data-theme="dark"] .focus-progress-track span { background:linear-gradient(90deg,#1e9b70,#72d09c); }
+:root[data-theme="dark"] .focus-presets button { background:#21372e; color:#c8e1d1; border-color:#385747; }
+:root[data-theme="dark"] .focus-presets button.is-active { background:linear-gradient(145deg,#146a4d,#1d8d61); color:#fff; border-color:#2b9c70; }
+:root[data-theme="dark"] .focus-presets button small { color:#91b5a1; }
+:root[data-theme="dark"] .focus-presets button.is-active small { color:#d2f0de; }
+:root[data-theme="dark"] .focus-motivation,.dark .focus-tip-card { background:#1c2c3d; border-color:#34485a; color:#a9bdc9; }
+:root[data-theme="dark"] .focus-motivation-mark,.dark .focus-tip-icon { background:#263c51; color:#a8c6ee; }
+:root[data-theme="dark"] .focus-tip-card strong { color:#c1d8e8; }
+:root[data-theme="dark"] .focus-tip-card p { color:#92a9ba; }
+:root[data-theme="dark"] .activity-summary-card.study { background:linear-gradient(135deg,#1b4037,#1a382f); border-color:#315949; color:#91dfbd; }
+:root[data-theme="dark"] .activity-summary-card.waste { background:linear-gradient(135deg,#432c34,#38272e); border-color:#5b4048; color:#f0a2a8; }
+:root[data-theme="dark"] .activity-summary-card:after { background:rgba(255,255,255,.025); }
+:root[data-theme="dark"] .activity-summary-footer { border-color:#2d4439; }
+:root[data-theme="dark"] .summary-card-label,:root[data-theme="dark"] .summary-card-foot { color:#9eb6a8; }
+:root[data-theme="dark"] .focus-session-chip { background:#20392f; border-color:#345745; color:#b4dbc5; }
+:root[data-theme="dark"] .focus-kicker { color:#88caa6; }
+:root[data-theme="dark"] .activity-history-panel .activity-row:hover { background:#1d3027; }
+:root[data-theme="dark"] .pro-trend-svg text { fill:#a1b6a8; }
+:root[data-theme="dark"] .goal-level-banner { background:radial-gradient(circle at 88% 12%,rgba(230,166,75,.18),transparent 28%),linear-gradient(115deg,#0c3028,#104d39 62%,#176044); }
+:root[data-theme="dark"] .goal-completion-ring { background:conic-gradient(#edb553 0 var(--goal-complete,0%),#385548 var(--goal-complete,0%) 100%); }
+:root[data-theme="dark"] .goal-completion-ring:before { background:#124b37; }
+:root[data-theme="dark"] .goals-progress-badge { background:#1e3e31; color:#9ed7b3; }
+:root[data-theme="dark"] .goals-panel-symbol { background:#203e32; color:#95d5b0; }
+:root[data-theme="dark"] .goal-metric-card { background:#1b2c24; border-color:#30483a; }
+:root[data-theme="dark"] .goal-metric-head strong { color:#d1e5d8; }
+:root[data-theme="dark"] .goal-metric-head span,.dark .goal-metric-foot { color:#9bb1a2; }
+:root[data-theme="dark"] .goal-metric-track { background:#30473a; }
+:root[data-theme="dark"] .goal-metric-ring { background:conic-gradient(#38a77a 0 var(--goal-complete,0%),#30473a var(--goal-complete,0%) 100%); }
+:root[data-theme="dark"] .goal-metric-ring:before { background:#1b2c24; }
+:root[data-theme="dark"] .goal-metric-ring span { color:#b5e1c7; }
+:root[data-theme="dark"] .goal-progress-note { background:#1c2d39; color:#a8bdc6; }
+:root[data-theme="dark"] .calendar-hero { background:radial-gradient(circle at 83% 10%,rgba(237,183,87,.14),transparent 30%),linear-gradient(112deg,#0c3029,#104c39 65%,#175d43); }
+:root[data-theme="dark"] .calendar-stat-card { background:#18291f; border-color:#30483a; }
+:root[data-theme="dark"] .calendar-stat-icon { background:#203e31; color:#91d7b0; }
+:root[data-theme="dark"] .calendar-stat-icon.blue { background:#223348; color:#adc8eb; }
+:root[data-theme="dark"] .calendar-stat-icon.amber { background:#403621; color:#e8bf79; }
+:root[data-theme="dark"] .calendar-stat-icon.violet { background:#342f46; color:#c0aee8; }
+:root[data-theme="dark"] .month-weekdays span { color:#9aafa1; }
+:root[data-theme="dark"] .month-day-cell { background:#1b2b23; border-color:#30473a; }
+:root[data-theme="dark"] .month-day-number { color:#cfdfd4; }
+:root[data-theme="dark"] .month-day-minutes { color:#9bb0a2; }
+:root[data-theme="dark"] .month-day-bar { background:#344d3d; }
+:root[data-theme="dark"] .month-day-cell.level-1 { background:#254638; border-color:#385b47; }
+:root[data-theme="dark"] .month-day-cell.level-2 { background:#2b6345; border-color:#367956; }
+:root[data-theme="dark"] .month-day-cell.level-3 { background:#287e54; border-color:#329765; }
+:root[data-theme="dark"] .month-day-cell.level-4 { background:linear-gradient(145deg,#218b5d,#126e49); border-color:#299568; }
+:root[data-theme="dark"] .month-day-cell.is-outside { opacity:.25; }
+:root[data-theme="dark"] .month-day-cell.is-today .month-day-number { background:#e8ac49; color:#1b3b2b; }
+:root[data-theme="dark"] .calendar-legend i { background:#27392e; border-color:#3a4e40; }
+:root[data-theme="dark"] .calendar-legend .cal-level-1 { background:#254638; }
+:root[data-theme="dark"] .calendar-legend .cal-level-2 { background:#2b6345; }
+:root[data-theme="dark"] .calendar-legend .cal-level-3 { background:#287e54; }
+:root[data-theme="dark"] .calendar-legend .cal-level-4 { background:#167750; }
+:root[data-theme="dark"] .month-calendar-panel { background:#18271f; }
+:root[data-theme="dark"] .calculator-app { background:linear-gradient(145deg,#1b2c24,#17271f); }
+:root[data-theme="dark"] .calculator-head h3 { color:#e0f0e5; }
+:root[data-theme="dark"] .calculator-head p,:root[data-theme="dark"] .calculator-foot { color:#9eb2a4; }
+:root[data-theme="dark"] .calculator-head .modal-close { background:#273b30; color:#c3d4c8; border-color:#3a5142; }
+:root[data-theme="dark"] .calculator-mode-row label,:root[data-theme="dark"] .calculator-display label,:root[data-theme="dark"] .calc-result-label { color:#92a99a; }
+:root[data-theme="dark"] .calculator-display { background:linear-gradient(145deg,#20352a,#1b3025); border-color:#385243; }
+:root[data-theme="dark"] .calculator-display .calc-screen { color:#e1f1e5; }
+:root[data-theme="dark"] .calc-result-value { color:#82d4a9; }
+:root[data-theme="dark"] .calculator-keypad .calc-key { background:#25382d; border-color:#3b5242; box-shadow:0 2px 0 #19281f; color:#e0eee4; }
+:root[data-theme="dark"] .calculator-keypad .calc-key-function { background:#203c30; color:#a2dfbd; border-color:#355846; }
+:root[data-theme="dark"] .calculator-keypad .calc-key-operator { background:#423721; color:#f0c67f; border-color:#5a4a2c; }
+:root[data-theme="dark"] .calculator-keypad .calc-key-utility { background:#472d32; color:#f0a5ab; border-color:#624048; }
+:root[data-theme="dark"] .calculator-keypad .calc-key-equals { background:linear-gradient(130deg,#126b4d,#1d9166); border-color:#23875e; color:#fff; }
+:root[data-theme="dark"] .nav-group-items [data-action="open-calculator"] .nav-icon { background:#203e31; color:#9edaba; }
+:root[data-theme="dark"] .nav-group-items [data-action="open-calculator"] .nav-svg { color:#9edaba; }
+
+/* Mobile and compact layouts */
+@media(max-width:1050px) {
+ .activity-top-grid { grid-template-columns:1fr; }
+ .activity-summary-cards { grid-template-columns:1fr 1fr; }
+ .goals-layout { grid-template-columns:1fr; }
+ .calendar-stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:760px) {
+ .focus-panel,.activity-summary-panel { padding:17px; }
+ .focus-stage { padding:13px 12px; }
+ .focus-clock { width:min(100%,278px); }
+ .activity-live.activity-display { font-size:clamp(46px,10vw,65px); letter-spacing:-2px; }
+ .activity-summary-cards { grid-template-columns:1fr 1fr; }
+ .activity-summary-card { min-height:112px; padding:14px; }
+ .summary-card-value { font-size:24px; }
+ .pro-trend-panel,.activity-history-panel { padding:17px 14px; }
+ .pro-trend-svg { min-height:190px; }
+ .goal-level-banner { gap:12px; padding:17px; }
+ .goal-level-emblem { width:58px; height:58px; flex-basis:58px; border-radius:16px; }
+ .goal-level-copy h2 { font-size:17px; }
+ .goal-completion-ring { width:62px; height:62px; }
+ .goal-completion-ring:before { inset:5px; }
+ .goal-completion-ring strong { font-size:14px; }
+ .goal-completion-ring span { font-size:7px; }
+ .goals-form-panel,.goals-progress-panel { padding:17px; }
+ .calendar-hero { align-items:flex-start; flex-direction:column; padding:19px; }
+ .calendar-hero h2 { font-size:22px; }
+ .calendar-nav { align-self:flex-end; margin-top:-4px; }
+ .calendar-stats-grid { gap:8px; }
+ .calendar-stat-card { padding:12px 10px; gap:8px; }
+ .calendar-stat-icon { width:32px; height:32px; flex-basis:32px; }
+ .calendar-stat-card strong { font-size:17px; }
+ .month-calendar-panel { padding:16px 11px 13px; }
+ .calendar-legend { gap:6px; }
+ .month-weekdays,.month-calendar-grid { gap:4px; }
+ .month-weekdays span { font-size:8px; padding:5px 1px; }
+ .month-day-cell { min-height:60px; padding:5px 1px 8px; border-radius:8px; gap:2px; }
+ .month-day-number { width:21px; height:21px; font-size:9px; }
+ .month-day-minutes { font-size:7px; }
+ .month-day-bar { bottom:5px; }
+ .calendar-footer { flex-direction:column; gap:4px; font-size:8px; }
+ .calculator-app { padding:16px; }
+ .calculator-keypad { gap:6px; }
+ .calculator-keypad .calc-key { min-height:43px; border-radius:10px; }
+}
+@media(max-width:420px) {
+ .focus-presets { gap:5px; }
+ .focus-presets button { font-size:10px; }
+ .focus-presets button small { font-size:8px; }
+ .activity-summary-footer { gap:6px; }
+ .goal-level-banner { align-items:flex-start; }
+ .goal-level-emblem { width:48px; height:48px; flex-basis:48px; font-size:10px; }
+ .goal-level-emblem svg { width:19px; height:19px; }
+ .goal-completion-ring { width:54px; height:54px; }
+ .goal-metric-card { gap:7px; padding:10px 8px; }
+ .goal-metric-icon { width:30px; height:30px; flex-basis:30px; }
+ .goal-metric-ring { width:39px; height:39px; }
+ .goal-metric-ring span { font-size:8px; }
+ .month-day-cell { min-height:53px; }
+ .month-day-minutes { display:none; }
+ .calculator-head h3 { font-size:14px; }
+ .calculator-keypad .calc-key { min-height:40px; }
+}
