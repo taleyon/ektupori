@@ -98,7 +98,7 @@
     if (S.q.trim().length > 1) return results();
     const t = topic(S.topic) || topic('profile');
     return `<div class="tp-split${S.topic ? ' open' : ''}"><nav aria-label="${L('বিষয়', 'Topics')}">${D.groups.map(g => `<h2>${at(g, 1)}</h2><div>${mine().filter(x => x.g === g[0]).map(x => `<button type="button" data-tp="open" data-v="${x.id}" aria-current="${x === t}">${at(x.t)}</button>`).join('')}</div>`).join('')}</nav>
-      <article><header class="tp-head"><button class="tp-back" type="button" data-tp="back">${L('সব বিষয়', 'All topics')}</button><h1>${at(t.t)}</h1>${t.id === 'admin' ? '' : hideButton()}</header>${S.hide ? `<p class="wd-foot top">${L('ঢাকা অংশে চাপ দিলে লেখা দেখা যাবে।', 'Press a covered part to reveal it.')}</p>` : ''}${blocks(t)}<p class="wd-foot">${L('তথ্যগুলো শেষ দেখা হয়েছে ২০ ডিসেম্বর ২০২৬-এ। পরীক্ষার আগে সরকারি উৎস বা বোর্ড বই মিলিয়ে নাও।', 'Last reviewed on 20 December 2026. Before an exam, check an official source or the board book.')}</p></article></div>`;
+      <article><header class="tp-head"><button class="tp-back" type="button" data-tp="back">${L('সব বিষয়', 'All topics')}</button><h1>${at(t.t)}</h1>${t.id === 'admin' ? '' : hideButton()}</header>${S.hide ? `<p class="wd-foot top">${L('ঢাকা অংশে চাপ দিলে লেখা দেখা যাবে।', 'Press a covered part to reveal it.')}</p>` : ''}${blocks(t)}<p class="wd-foot">${L('লেখা হয়েছে ২০ ডিসেম্বর ২০২৬-এ; সব লাইন আলাদা করে যাচাই করা হয়নি। পরীক্ষার আগে সরকারি উৎস বা বোর্ড বই মিলিয়ে নাও।', 'Written on 20 December 2026; not every line has been checked separately. Before an exam, check an official source or the board book.')}</p></article></div>`;
   }
   function render() {
     if (!here()) return;
