@@ -26,6 +26,8 @@ A GitHub commit is not proof of a successful Cloudflare deployment. Check the Cl
 
 ## Main areas
 
+- Universal Search across PDFs, notes, MCQs, vocabulary, jobs and Student Life records
+- Browser storage health and persistent-storage request controls
 - PDF Library and reading tools
 - Question Bank, MCQ Studio, timed exams and exam analysis
 - BCS syllabus, revision and mistake tracking
