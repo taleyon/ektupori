@@ -7,3 +7,26 @@
 .mcqe-foot { align-items:center; }
 .mcqe-check-icon { display:inline-block; width:12px; height:12px; margin-right:4px; vertical-align:-2px; fill:none; stroke:#218462; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 :root[data-theme="dark"] .mcqe-check-icon { stroke:#9bd8b4; }
+
+/* MCQ Studio — complete dark-mode surfaces */
+:root[data-theme="dark"] .mcqe-panel { background:linear-gradient(135deg,#1b2b22,#17271f); border-color:#344c3c; box-shadow:0 10px 27px rgba(0,0,0,.18); }
+:root[data-theme="dark"] .mcqe-head h3,
+:root[data-theme="dark"] .mcqe-choice strong { color:#e0eee4; }
+:root[data-theme="dark"] .mcqe-head p,
+:root[data-theme="dark"] .mcqe-choice small,
+:root[data-theme="dark"] .mcqe-foot { color:#9fb4a5; }
+:root[data-theme="dark"] .mcqe-count { background:#203b2e; border-color:#385845; }
+:root[data-theme="dark"] .mcqe-count b { color:#a4dfba; }
+:root[data-theme="dark"] .mcqe-count span { color:#a7bcae; }
+:root[data-theme="dark"] .mcqe-choice { background:#1b2c23; border-color:#354c3d; }
+:root[data-theme="dark"] .mcqe-choice:hover { border-color:#5d9e79; box-shadow:0 8px 20px rgba(0,0,0,.2); }
+:root[data-theme="dark"] .mcqe-choice em { color:#8bd4a9; }
+:root[data-theme="dark"] .mcqe-tip { background:#203328; border-color:#3a5442; }
+:root[data-theme="dark"] .mcqe-tip pre { background:#101d16; color:#d8e9dd; }
+:root[data-theme="dark"] .mcqe-tip small { color:#a4b9aa; }
+:root[data-theme="dark"] .mcqe-summary>div { background:#203b2e; }
+:root[data-theme="dark"] .mcqe-summary b { color:#a6dfbb; }
+:root[data-theme="dark"] .mcqe-summary small { color:#a4b8aa; }
+:root[data-theme="dark"] .mcqe-preview-row { border-color:#354b3c; }
+:root[data-theme="dark"] .mcqe-preview-row b { color:#dbeae0; }
+:root[data-theme="dark"] .mcqe-preview-row small { color:#9cafa4; }
