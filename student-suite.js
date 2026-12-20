@@ -179,7 +179,7 @@ function studentRenderHTML(page){
 const sxBaseRenderPage=renderPage;
 renderPage=async function(){
  if(SX_PAGES.includes(currentPage)){
-  await refreshData();
+  await refreshPageData(currentPage);
   document.getElementById('content').innerHTML=studentRenderHTML(currentPage);
   if(currentPage==='labstudio')sxLabPreview();
   updateActivityTimerUI();
