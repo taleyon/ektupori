@@ -63,7 +63,7 @@
   function getName(el, kind) {
     if (kind === 'stat-icon') {
       const key = normalize(el.textContent);
-      return ({'▤':'book','✎':'notebook','☑':'checkCircle','◷':'clock'})[key] || null;
+      return ({'▤':'book','✎':'notebook','☑':'checkCircle','◷':'clock','💼':'briefcase','📝':'notebook','📅':'calendar','✉':'mail'})[key] || null;
     }
 
     if (kind === 'book-cover') return 'bookOpen';
