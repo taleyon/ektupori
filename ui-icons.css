@@ -1,0 +1,77 @@
+/* Ektu Pori — unified line icon system */
+.app-ui-icon {
+  display: block;
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+
+.quick-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 13px;
+  border: 1px solid #dcebe0;
+  background: linear-gradient(145deg, #f4faf5, #e8f3eb);
+  color: #176b4d;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 3px 9px rgba(20,72,46,.045);
+  font-size: 0;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.quick-icon .app-ui-icon { width: 21px; height: 21px; }
+.quick-action:hover .quick-icon {
+  transform: translateY(-1px) scale(1.045);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 6px 13px rgba(20,72,46,.1);
+}
+.quick-icon[data-tone="blue"] { background:linear-gradient(145deg,#f2f7fd,#e7eef9); border-color:#dbe6f4; color:#426b9b; }
+.quick-icon[data-tone="teal"] { background:linear-gradient(145deg,#effaf7,#e1f3ee); border-color:#d3ebe2; color:#25816a; }
+.quick-icon[data-tone="amber"] { background:linear-gradient(145deg,#fff8ed,#fff0d9); border-color:#f2e4c9; color:#b77928; }
+.quick-icon[data-tone="rose"] { background:linear-gradient(145deg,#fff4f3,#fbe9e8); border-color:#f1ddda; color:#b75f5d; }
+.quick-icon[data-tone="violet"] { background:linear-gradient(145deg,#f7f4fd,#eee9fa); border-color:#e4dcf3; color:#7862a7; }
+.quick-icon[data-tone="indigo"] { background:linear-gradient(145deg,#f3f5fd,#e8ecfa); border-color:#dfe4f5; color:#5b6f9f; }
+
+.stat-icon .app-ui-icon { width:18px; height:18px; }
+.empty-ico { display:grid; place-items:center; min-height:34px; }
+.empty-ico .app-ui-icon { width:30px; height:30px; color:#2a805c; }
+.book-cover span .app-ui-icon { width:34px; height:34px; color:#2d7757; }
+.brand-action-icon { width:17px; height:17px; vertical-align:middle; margin-right:5px; }
+.brand-hero-btn .brand-action-icon { color:#174a35; }
+.brand-hero-secondary .brand-action-icon { color:#e7f5eb; }
+.nav-caret { display:grid; place-items:center; }
+.nav-caret svg {
+  display:block;
+  width:15px;
+  height:15px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.9;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .18s ease;
+}
+.nav-group.is-open .nav-caret svg { transform:rotate(180deg); }
+
+:root[data-theme="dark"] .quick-icon {
+  background:linear-gradient(145deg,#20364a,#1b3040);
+  border-color:#344d5c;
+  color:#9cdec0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 4px 10px rgba(0,0,0,.15);
+}
+:root[data-theme="dark"] .quick-icon[data-tone="blue"] { background:linear-gradient(145deg,#23364e,#1c2d43); border-color:#354c68; color:#aec9f3; }
+:root[data-theme="dark"] .quick-icon[data-tone="teal"] { background:linear-gradient(145deg,#1d3c3a,#193331); border-color:#315651; color:#8dd9c6; }
+:root[data-theme="dark"] .quick-icon[data-tone="amber"] { background:linear-gradient(145deg,#443723,#362d20); border-color:#5a4930; color:#f0c17a; }
+:root[data-theme="dark"] .quick-icon[data-tone="rose"] { background:linear-gradient(145deg,#432d35,#362630); border-color:#60404a; color:#e9a5a7; }
+:root[data-theme="dark"] .quick-icon[data-tone="violet"] { background:linear-gradient(145deg,#352f4b,#2d2940); border-color:#4a4265; color:#c0afe9; }
+:root[data-theme="dark"] .quick-icon[data-tone="indigo"] { background:linear-gradient(145deg,#2c3650,#252e45); border-color:#404f70; color:#b0bce9; }
+:root[data-theme="dark"] .empty-ico .app-ui-icon { color:#8dd9b4; }
+
+@media(max-width:460px) {
+  .quick-icon { width:39px; height:39px; flex-basis:39px; border-radius:12px; }
+}
