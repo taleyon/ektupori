@@ -115,7 +115,9 @@ const pairs = (rows, from = 0) => rows.every((r) => r.slice(from).every((v, i, a
 check([history.ancient, history.medieval, history.war, history.gov, history.speeches, ...history.struggle.map((s) => s.e), ...history.people.map((p) => p.e)].every((rows) => pairs(rows)) && pairs(history.sectors, 1), 'Every history entry has both languages');
 check(history.heroes.length === 7 && history.sectors.length === 11 && Object.keys(historyMaps.s).length === 10, 'Seven Bir Sreshtho and eleven sectors are present');
 const guide = JSON.parse(read('world/topics.json')), bdMap = JSON.parse(read('world/bd-map.json')), unions = JSON.parse(read('world/bd-unions.json'));
-check(guide.topics.length >= 33 && guide.topics.every((t) => t.t.every(Boolean) && t.b.every((b) => b.k === 'admin' || (b.r.length && b.r.every((r) => pairs([r.filter((x) => typeof x === 'string')]))))), 'Every guide topic has both languages');
+const worldGuide = JSON.parse(read('world/guides.json')), ground = JSON.parse(read('world/ground.json'));
+check([...guide.topics, ...worldGuide.topics].flatMap((t) => t.b).filter((b) => b.m && b.m !== 'rivers').every((b) => (b.m === 'map' || ground[b.m]) && b.p.length === b.r.length), 'Every mapped table has a map and a place for each row');
+check(guide.topics.length >= 39 && worldGuide.topics.length >= 22 && [...guide.topics, ...worldGuide.topics].every((t) => t.t.every(Boolean) && t.b.every((b) => b.k === 'admin' || (b.r.length && b.r.every((r) => pairs([r.filter((x) => typeof x === 'string')]))))), 'Every guide topic has both languages');
 check(guide.topics.flatMap((t) => t.b).filter((b) => b.m === 'rivers').every((b) => b.p.every((id) => bdMap.r[id])), 'Every river in the guide is on the map');
 check(bdMap.dist.length === 64 && bdMap.dist.reduce((a, d) => a + d.s, 0) === 300 && bdMap.dist.reduce((a, d) => a + d.u.length, 0) === 495, '64 districts, 495 upazilas and 300 seats are present');
 check(bdMap.dist.every((d) => d.u.every((u) => unions[`${u[1]}/${d.id}`]?.length === u[2])), 'Union lists match every upazila');
@@ -129,7 +131,7 @@ const writers = [...JSON.parse(read('world/writers.json')), ...JSON.parse(read('
 check(translation.rules.every((r) => r.length === 7 && r.every(Boolean)) && [...translation.bnen, ...translation.enbn].every((r) => r.length === 3 && r.every(Boolean)), 'Translation rules and passages are complete');
 check(writers.length >= 115 && new Set(writers.map((w) => w.id)).size === writers.length && writers.every((w) => w.w.length && w.k.length && [w.n, w.l, w.g, ...w.f, ...w.w, ...w.k].every((r) => pairs([r]))), 'Every writer profile has both languages');
 check(bcs.p.reduce((a, s) => a + s.m, 0) === 200 && bcs.w.every((w) => w.m === w.r.reduce((a, r) => a + r[2], 0)), 'Syllabus marks add up');
-const lists = { word: 6, prep: 3, idiom: 3, gv: 3, one: 3, spell: 3, bopp: 2, bsyn: 2, bone: 2, bidiom: 2, bprov: 2, bspell: 3, bpron: 2, quote: 3, char: 3, term: 3 };
+const lists = { word: 6, prep: 3, idiom: 3, gv: 3, one: 3, spell: 3, bopp: 2, bsyn: 2, bone: 2, bidiom: 2, bprov: 2, bspell: 3, bpron: 2, quote: 3, char: 3, term: 3, inv: 3, abbr: 3, sci: 4, ict: 4, hist: 4, wld: 4 };
 const badLists = Object.entries(lists).filter(([k, n]) => { const rows = JSON.parse(read(`memory/${k}.json`)); return new Set(rows.map((r) => r[0])).size !== rows.length || !rows.every((r) => r.length === n + 1 && r.slice(0, n).every(Boolean) && r[n].every((i) => exams.x[i])); });
 check(badLists.length === 0, `Every memorise list is complete and has no repeats (bad: ${badLists.map((x) => x[0]).join(', ') || 'none'})`);
 const missingWorld = [...countries.map((c) => `world/flags/${c.c}.svg`), ...straits.map((s) => `world/straits/${s.id}.json`)].filter((file) => !existsSync(path.join(root, file)));

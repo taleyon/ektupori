@@ -10,11 +10,11 @@
   const PAINT = ['#F4DDA4', '#CBE2C0', '#EBC3B2', '#C3D6EC', '#DCC8E6', '#BFE0DA', '#F1EBCB', '#E6D3C0'];
   const BIG = [['padma', 205, 432], ['jamuna', 330, 330], ['meghna', 478, 590], ['teesta', 215, 112], ['surma', 560, 285], ['karnaphuli', 640, 735], ['brahmaputra', 375, 288]];
   const S = { topic: '', hide: false, q: '', dist: '', upa: '' };
-  let D = null, M = null, U = null, loading = null, failed = false;
+  let D = null, M = null, G = null, U = null, loading = null, failed = false;
   const get = async path => { const r = await fetch('./world/' + path); if (!r.ok) throw new Error(path); return r.json(); };
-  const load = () => loading ||= Promise.all([get('topics.json'), get('bd-map.json')]).then(([a, b]) => { D = a; M = b; }).catch(e => { loading = null; throw e; });
+  const load = () => loading ||= Promise.all([get('topics.json'), get('bd-map.json'), get('ground.json')]).then(([a, b, c]) => { D = a; M = b; G = c; }).catch(e => { loading = null; throw e; });
   const topic = id => D.topics.find(t => t.id === id);
-  const point = ([x, y]) => [M.tx + M.sc * x * Math.PI / 180, M.ty - M.sc * Math.log(Math.tan(Math.PI / 4 + y * Math.PI / 360))];
+  const point = ([x, y], g = M) => [g.tx + g.sc * x * Math.PI / 180, g.ty - g.sc * Math.log(Math.tan(Math.PI / 4 + y * Math.PI / 360))];
   const note = n => n ? `<p class="wd-foot top">${at(n)}</p>` : '';
 
   const facts = b => `<dl class="wd-facts">${b.r.map(r => `<div><dt>${at(r)}</dt><dd class="hi">${at(r, 2)}</dd></div>`).join('')}</dl>`;
@@ -28,15 +28,18 @@
     return `<div class="tp-tree">${html}${'</li></ul>'.repeat(depth + 1)}</div>`;
   }
   const bars = b => { const max = Math.max(...b.r.map(r => r[2])); return `<div class="tp-bars">${b.r.map(r => `<div><span>${at(r)}</span><i style="--w:${r[2] / max * 100}%"></i><b>${num(r[2])}</b></div>`).join('')}</div>`; };
+  // Wider maps (the subcontinent, Bengal, the Levant, the world) come from world/ground.json.
+  const wide = (g, extra) => `<svg viewBox="0 0 ${g.w} ${g.h}" role="group" aria-label="${L('মানচিত্র', 'Map')}">${g.d.map(([own, d]) => `<path class="tp-ground${own ? ' own' : ''}" d="${d}"/>`).join('')}${g.l.map(x => `<text class="tp-place" x="${x[2]}" y="${x[3]}" text-anchor="middle">${at(x)}</text>`).join('')}${extra}</svg>`;
   const ground = extra => `<svg viewBox="0 0 ${M.w} ${M.h}" role="group" aria-label="${L('বাংলাদেশের মানচিত্র', 'Map of Bangladesh')}">${M.dist.map(d => `<path class="tp-ground" d="${d.d}"/>`).join('')}${extra}</svg>`;
   function mapOf(b) {
     if (b.m === 'rivers') return `<div class="wd-sea tp-map">${ground(b.p.map((id, i) => `<g class="tp-river" data-tp="pin" data-v="${i}"><title>${at(b.r[i])}</title><path class="hit" d="${M.r[id]}"/><path d="${M.r[id]}"/></g>`).join('') + BIG.map(([id, x, y]) => `<text class="tp-label" x="${x}" y="${y}" text-anchor="middle">${at(b.r[b.p.indexOf(id)])}</text>`).join(''))}</div>`;
-    return `<div class="wd-sea tp-map">${ground(b.p.map((p, i) => { const [x, y] = point(p); return `<g class="tp-pin" data-tp="pin" data-v="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${at(b.r[i])}</title><circle r="13"/><text y="5.500" text-anchor="middle">${num(i + 1)}</text></g>`; }).join(''))}</div>`;
+    const g = G[b.m], pins = b.p.map((p, i) => { const [x, y] = point(p, g); return `<g class="tp-pin" data-tp="pin" data-v="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><title>${at(b.r[i])}</title><g><circle r="13"/><text y="5.500" text-anchor="middle">${num(i + 1)}</text></g></g>`; }).join('');
+    return `<div class="wd-sea tp-map${g ? ` at-${b.m}` : ''}">${g ? wide(g, pins) : ground(pins)}</div>`;
   }
   function table(b) {
     const n = b.h.length / 2, heads = Array.from({ length: n }, (_, i) => at(b.h, i * 2)), pins = Boolean(b.m);
-    const grid = `<div class="wd-table tp-table c${n}${pins && n > 3 ? ' stack' : ''}"><table><thead><tr>${heads.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${b.r.map((r, j) => `<tr${pins ? ` data-row="${j}"` : ''}><th scope="row">${pins ? `<button type="button" data-tp="pin" data-v="${j}">${b.m === 'map' ? `<i>${num(j + 1)}</i>` : ''}${at(r)}</button>` : at(r)}</th>${heads.slice(1).map((x, i) => `<td data-l="${x}"><span class="hi">${at(r, i * 2 + 2)}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    return pins ? `<div class="tp-mapped">${mapOf(b)}${grid}</div>` : grid;
+    const grid = `<div class="wd-table tp-table c${n}${pins && n > 3 && b.m !== 'world' ? ' stack' : ''}"><table><thead><tr>${heads.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${b.r.map((r, j) => `<tr${pins ? ` data-row="${j}"` : ''}><th scope="row">${pins ? `<button type="button" data-tp="pin" data-v="${j}">${b.m !== 'rivers' ? `<i>${num(j + 1)}</i>` : ''}${at(r)}</button>` : at(r)}</th>${heads.slice(1).map((x, i) => `<td data-l="${x}"><span class="hi">${at(r, i * 2 + 2)}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return pins ? `<div class="tp-mapped${b.m === 'world' ? ' wide' : ''}">${mapOf(b)}${grid}</div>` : grid;
   }
   const block = b => {
     if (b.k === 'admin') return adminHTML();
@@ -132,7 +135,7 @@
   let wait; document.addEventListener('input', e => { if (e.target.id !== 'tpSearch') return; S.q = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const b = document.getElementById('tpBody'); if (b) b.innerHTML = body(); if (S.q.trim().length > 1) window.ektuporiHistory.load().then(() => { if (b?.isConnected) b.innerHTML = body(); }, () => {}); }, 160); });
   async function open() { failed = false; render(); if (D) return; try { await load(); } catch { failed = true; } render(); }
   window.addEventListener('ektupori:languagechange', () => { if (here()) render(); });
-  window.ektuporiTopics = { load, html: id => blocks(topic(id)), title: id => at(topic(id).t) };
+  window.ektuporiTopics = { load, blocks, html: id => blocks(topic(id)), title: id => at(topic(id).t) };
   titles.bangladesh = ['বাংলাদেশ পরিচিতি', ''];
   const previousRender = renderPage;
   renderPage = async function () { if (currentPage !== 'bangladesh') return previousRender(); await open(); };

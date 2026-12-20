@@ -9,9 +9,10 @@
   const DECKS = [
     ['word', 'English শব্দ', 'English words', 'en'], ['prep', 'Preposition', 'Prepositions', 'en'], ['idiom', 'Idiom ও phrase', 'Idioms and phrases', 'en'], ['gv', 'Group verb', 'Group verbs', 'en'], ['one', 'One-word substitution', 'One-word substitution', 'en'], ['spell', 'Spelling', 'Spelling', 'en'],
     ['quote', 'উক্তি কোন রচনার', 'Quotations', 'lit'], ['char', 'চরিত্র কোন রচনার', 'Characters', 'lit'], ['term', 'Literary term', 'Literary terms', 'lit'],
+    ['inv', 'কে আবিষ্কার করেন', 'Inventors', 'gk'], ['sci', 'বিজ্ঞান', 'Science', 'gk'], ['ict', 'কম্পিউটার ও ICT', 'Computing and ICT', 'gk'], ['abbr', 'ICT-র পূর্ণরূপ', 'ICT full forms', 'gk'], ['hist', 'বাংলার ইতিহাস', 'History of Bengal', 'gk'], ['wld', 'বিশ্ব', 'The world', 'gk'],
     ['bopp', 'বিপরীত শব্দ', 'Bangla opposites', 'bn'], ['bsyn', 'সমার্থক শব্দ', 'Bangla synonyms', 'bn'], ['bone', 'এক কথায় প্রকাশ', 'Bangla one-word expressions', 'bn'], ['bidiom', 'বাগধারা', 'Bangla idioms', 'bn'], ['bprov', 'প্রবাদ', 'Bangla proverbs', 'bn'], ['bspell', 'বাংলা বানান', 'Bangla spelling', 'bn'], ['bpron', 'উচ্চারণ', 'Bangla pronunciation', 'bn']
   ];
-  const QUIZ = DECKS.map(d => d[0]).filter(k => k !== 'bpron'), GAPS = [1, 3, 7, 15, 30], STEP = 60, REC = 'memoryProgress';
+  const QUIZ = DECKS.map(d => d[0]).filter(k => k !== 'bpron'), MCQ = ['sci', 'ict', 'hist', 'wld'], GAPS = [1, 3, 7, 15, 30], STEP = 60, REC = 'memoryProgress';
   const deck = k => DECKS.find(d => d[0] === k), name = k => L(deck(k)[1], deck(k)[2]);
   const S = { deck: '', q: '', asked: false, hide: false, shown: STEP }; let D = null, X = [], P = null, failed = false, run = null;
   const today = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
@@ -43,6 +44,12 @@
     for (const t of [...all]) near.get(t)?.forEach(x => all.add(x)); for (const t of [...all]) near.get(t)?.forEach(x => all.add(x)); return all;
   }
   function wrongs(pool, ok, like) { const c = shuffle(pool.filter(x => x && !ok.has(x))); if (like) c.sort((a, b) => like(b) - like(a)); return [...new Set(c)].slice(0, 3); }
+  // Wrong full forms keep the right first letters, so the answer cannot be guessed from the initials.
+  const SWAP = { A: ['Access', 'Automatic', 'Advanced', 'Application'], B: ['Basic', 'Binary', 'Base'], C: ['Computer', 'Central', 'Control', 'Common'], D: ['Digital', 'Data', 'Direct', 'Domain'], E: ['Electronic', 'Extended', 'External'], F: ['File', 'Format', 'Function', 'Fast'], G: ['General', 'Global', 'Group'], H: ['High', 'Host', 'Hyper'], I: ['Internal', 'Information', 'Input', 'Integrated'], L: ['Local', 'Logic', 'Link', 'Linear'], M: ['Main', 'Machine', 'Mobile', 'Multi'], N: ['Number', 'Network', 'Node'], O: ['Output', 'Open', 'Online'], P: ['Program', 'Process', 'Power', 'Primary'], Q: ['Quick', 'Quality'], R: ['Read', 'Remote', 'Real', 'Register'], S: ['System', 'Storage', 'Standard', 'Secure'], T: ['Transfer', 'Text', 'Time', 'Technical'], U: ['Unit', 'User', 'United'], V: ['Virtual', 'Visual', 'Video'], W: ['Wide', 'Web', 'Wireless'] };
+  function fakes(full) {
+    const out = new Set(), words = full.split(' ');
+    for (let t = 0; out.size < 3 && t < 400; t++) { const w = words.slice(), n = 1 + (words.length > 2 && Math.random() < .5); for (let j = 0; j < n; j++) { const i = Math.floor(Math.random() * w.length), c = (SWAP[w[i][0]] || []).filter(x => !words.includes(x)); if (c.length) w[i] = c[Math.floor(Math.random() * c.length)]; } const s = w.join(' '); if (s !== full) out.add(s); } return [...out];
+  }
   function ask(k, r) {
     let q, a, w; const others = D[k].filter(x => x !== r);
     if (k === 'word') {
@@ -56,6 +63,9 @@
     } else if (k === 'spell') { q = L('শুদ্ধ বানান কোনটি?', 'Which spelling is correct?'); a = r[0]; w = list(r[1]); }
     else if (k === 'bspell') { q = L('কোন বানানটি শুদ্ধ?', 'Which Bangla spelling is correct?'); a = r[0]; w = [r[1]]; }
     else if (k === 'one') { q = r[2][0].toUpperCase() + r[2].slice(1) + ':'; a = r[0]; w = wrongs(others.filter(x => x[1] !== r[1]).map(x => x[0]), new Set([a])); }
+    else if (MCQ.includes(k)) { q = r[0]; a = r[1]; w = list(r[2]); }
+    else if (k === 'inv') { q = `${r[0]} ${L('কার আবিষ্কার বা কাজ?', '— whose discovery or invention?')}`; a = r[1]; w = wrongs(others.map(x => x[1]), new Set([a])); }
+    else if (k === 'abbr') { q = `${r[0]}${L('-এর পূর্ণরূপ কী?', ' — what does it stand for?')}`; a = r[1]; w = fakes(a); }
     else if (k === 'term') { q = r[2][0].toUpperCase() + r[2].slice(1) + ':'; a = r[0]; w = wrongs(others.map(x => x[0]), new Set([a])); }
     else if (k === 'quote' || k === 'char') {
       // Half the questions ask for the work, half for its author.
@@ -71,9 +81,10 @@
   }
   const tag = r => asked(r).length ? `<p class="mm-tag">${L('এসেছে:', 'Asked in:')} ${asked(r).slice(0, 3).map(i => h(X[i][1][isEn() ? 1 : 0])).join(', ')}${asked(r).length > 3 ? L(` ও আরও ${num(asked(r).length - 3)}টি`, ` and ${asked(r).length - 3} more`) : ''}</p>` : '';
   const row = (label, v) => v && v !== '-' ? `<div><dt>${label}</dt><dd class="hi">${v}</dd></div>` : '';
+  const answered = r => row(L('উত্তর', 'Answer'), h(r[1])) + row(L('মনে রাখো', 'Remember'), h(r[3]));
   function details(k, r) {
     const bn = L('বাংলা', 'Bangla'), mean = L('অর্থ', 'Meaning');
-    const body = { word: () => row(bn, h(r[1])) + row('Synonym', h(r[2])) + row('Antonym', h(r[3])) + row(L('উদাহরণ', 'Example'), h(r[4])), prep: () => row(bn, h(r[1])) + row(L('উদাহরণ', 'Example'), h(r[2])), idiom: () => row(bn, h(r[1])) + row('English', h(r[2])), gv: () => row(bn, h(r[1])) + row('English', h(r[2])), term: () => row(bn, h(r[1])) + row('English', h(r[2])), quote: () => row(L('রচনা', 'Work'), h(r[1])) + row(L('লেখক', 'Author'), h(r[2])), char: () => row(L('রচনা', 'Work'), h(r[1])) + row(L('লেখক', 'Author'), h(r[2])), one: () => row(bn, h(r[1])) + row('English', h(r[2])), spell: () => row(L('মনে রাখো', 'Remember'), h(r[2])) + row(L('ভুল বানান', 'Wrong'), h(r[1])), bspell: () => row(L('কারণ', 'Why'), h(r[2])) + row(L('ভুল বানান', 'Wrong'), h(r[1])), bopp: () => row(L('বিপরীত', 'Opposite'), h(r[1])), bsyn: () => row(L('সমার্থক', 'Synonyms'), h(r[1])), bone: () => row(L('এক কথায়', 'One word'), h(r[1])), bpron: () => row(L('উচ্চারণ', 'Sounds like'), h(r[1])) }[k] || (() => row(mean, h(r[1])));
+    const body = { sci: () => answered(r), ict: () => answered(r), hist: () => answered(r), wld: () => answered(r), inv: () => row(L('আবিষ্কারক', 'By'), h(r[1])) + row(L('সাল', 'Year'), h(r[2])), abbr: () => row(L('পূর্ণরূপ', 'Full form'), h(r[1])) + row(L('কী', 'What'), h(r[2])), word: () => row(bn, h(r[1])) + row('Synonym', h(r[2])) + row('Antonym', h(r[3])) + row(L('উদাহরণ', 'Example'), h(r[4])), prep: () => row(bn, h(r[1])) + row(L('উদাহরণ', 'Example'), h(r[2])), idiom: () => row(bn, h(r[1])) + row('English', h(r[2])), gv: () => row(bn, h(r[1])) + row('English', h(r[2])), term: () => row(bn, h(r[1])) + row('English', h(r[2])), quote: () => row(L('রচনা', 'Work'), h(r[1])) + row(L('লেখক', 'Author'), h(r[2])), char: () => row(L('রচনা', 'Work'), h(r[1])) + row(L('লেখক', 'Author'), h(r[2])), one: () => row(bn, h(r[1])) + row('English', h(r[2])), spell: () => row(L('মনে রাখো', 'Remember'), h(r[2])) + row(L('ভুল বানান', 'Wrong'), h(r[1])), bspell: () => row(L('কারণ', 'Why'), h(r[2])) + row(L('ভুল বানান', 'Wrong'), h(r[1])), bopp: () => row(L('বিপরীত', 'Opposite'), h(r[1])), bsyn: () => row(L('সমার্থক', 'Synonyms'), h(r[1])), bone: () => row(L('এক কথায়', 'One word'), h(r[1])), bpron: () => row(L('উচ্চারণ', 'Sounds like'), h(r[1])) }[k] || (() => row(mean, h(r[1])));
     return `<dl class="wd-facts">${body()}</dl>${tag(r)}`;
   }
   const title = (k, r) => k === 'prep' ? prepText(r[0]) : h(r[0]);
@@ -111,7 +122,7 @@
     const back = due().length, left = Math.max(0, P.perDay - P.newToday), add = nextNew(left).length, started = Object.keys(P.items).length, all = QUIZ.reduce((a, k) => a + D[k].length, 0), known = Object.values(P.items).filter(v => v[0] >= 3).length;
     const tile = ([k]) => { const n = D[k].length, seen = D[k].filter(r => P.items[key(k, r)]).length, got = D[k].filter(r => state(k, r) === 'known').length, inPaper = D[k].filter(r => asked(r).length).length; return `<div class="mm-deck"><button type="button" data-mm="deck" data-v="${k}"><b>${name(k)}</b><span>${L(`${num(n)}টি`, `${n} items`)}${inPaper ? L(`, বিগত প্রশ্নে ${num(inPaper)}`, `, ${inPaper} from past papers`) : ''}</span>${k === 'bpron' ? '' : `<i class="sy-bar"><i style="--w:${seen / n * 100}%"></i></i><small>${L(`শেখা শুরু ${num(seen)}, মনে আছে ${num(got)}`, `${seen} started, ${got} known`)}</small>`}</button>${k === 'bpron' ? '' : `<label><input type="checkbox" data-mm-plan="${k}" ${P.plan.includes(k) ? 'checked' : ''}> ${L('প্রতিদিনের পড়ায় রাখো', 'In my daily set')}</label>`}</div>`; };
     return `<section class="mm-today"><div><h2>${back + add ? L('আজকের পড়া', 'Today’s set') : L('আজকের পড়া শেষ', 'Today is done')}</h2><p>${back + add ? L(`নতুন ${num(add)}টি, আগের পড়া থেকে ${num(back)}টি`, `${add} new, ${back} to review`) : L('কাল আবার নতুন আসবে। চাইলে নিচের যেকোনো তালিকা থেকে quiz দাও।', 'New items come tomorrow. You can still take a quiz from any list below.')}</p><p class="mm-all">${L(`মোট ${num(all)}টির ${num(started)}টি শুরু করেছ, ${num(known)}টি মনে আছে`, `${started} of ${all} started, ${known} known`)}</p></div><div class="mm-go">${back + add ? `<button class="btn" type="button" data-mm="day">${L('শুরু করো', 'Start')}</button>` : ''}<label>${L('দিনে নতুন', 'New each day')} <select class="select" id="mmPerDay">${[5, 10, 15, 20, 30, 50].map(n => `<option value="${n}" ${n === P.perDay ? 'selected' : ''}>${num(n)}</option>`).join('')}</select></label></div></section>
-      ${[['en', 'English'], ['lit', 'English literature'], ['bn', L('বাংলা', 'Bangla')]].map(([g, t]) => `<section class="ex-group"><h2>${t}</h2><div class="mm-decks">${DECKS.filter(d => d[3] === g).map(tile).join('')}</div></section>`).join('')}
+      ${[['en', 'English'], ['lit', 'English literature'], ['bn', L('বাংলা', 'Bangla')], ['gk', L('সাধারণ জ্ঞান ও বিজ্ঞান', 'General knowledge and science')]].map(([g, t]) => `<section class="ex-group"><h2>${t}</h2><div class="mm-decks">${DECKS.filter(d => d[3] === g).map(tile).join('')}</div></section>`).join('')}
       <p class="wd-foot">${L('ঠিক উত্তর দিলে ১, ৩, ৭, ১৫ ও ৩০ দিন পরে আবার আসে; ভুল হলে পরদিনই আসে। “এসেছে” লেখা আছে এই app-এর প্রশ্নপত্রে পাওয়া প্রশ্ন ধরে।', 'A right answer comes back after 1, 3, 7, 15 and 30 days; a wrong one comes back the next day. “Asked in” is based on the papers in this app.')}</p>`;
   }
   const found = () => { const q = window.ektuMcq.canon(S.q).toLowerCase().trim(); return D[S.deck].filter(r => (!S.asked || asked(r).length) && (!q || r.slice(0, 5).filter(x => typeof x === 'string').join(' ').replace(/~/g, '').toLowerCase().includes(q))); };
@@ -144,7 +155,7 @@
   document.addEventListener('keydown', e => { if (!here() || !run || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return; if (e.key === 'Enter' && document.querySelector('[data-mm=next]')) acts.next(); else if (run.q?.picked < 0 && '1234'.includes(e.key) && run.q.o[e.key - 1]) answer(e.key - 1); });
   async function open() { failed = false; render(); try { await load(); await progress(); } catch (e) { console.warn(e); failed = true; } render(); }
   window.addEventListener('ektupori:languagechange', () => { if (here()) { if (run?.q && run.q.picked < 0) run.q = ask(run.q.k, run.q.r); render(); } });
-  window.ektuporiMemory = { load, ask: (k, r) => ask(k, r), data: () => D };
+  window.ektuporiMemory = { open(k) { run = null; Object.assign(S, { deck: k, q: '', asked: false, shown: STEP }); setPage('memory'); window.scrollTo(0, 0); }, load, ask: (k, r) => ask(k, r), data: () => D };
   titles.memory = ['মুখস্থ', ''];
   const previousRender = renderPage;
   renderPage = async function () { if (currentPage !== 'memory') return previousRender(); await open(); };

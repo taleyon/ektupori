@@ -22,13 +22,13 @@
     for (const [s] of raw.sort((a, b) => b[1] % 1 - a[1] % 1)) if (left-- > 0) out.set(s, out.get(s) + 1); return out;
   }
   function fromLists(sub, n) {
-    const M = window.ektuporiMemory, D = M?.data(); if (!D) return []; const kinds = sub === 0 ? ['bopp', 'bsyn', 'bone', 'bidiom'] : ['word', 'word', 'prep', 'idiom', 'one', 'quote', 'char', 'spell', 'term'], out = [];
-    while (out.length < n) { const k = kinds[out.length % kinds.length], r = D[k][Math.floor(Math.random() * D[k].length)], q = M.ask(k, r); if (out.some(x => x[0] === q.q && x[6] === r[0]) || q.o.length !== 4) continue; out.push([q.q, q.o, q.o.indexOf(q.a), sub, r.filter(x => typeof x === 'string' && x.length > 1).join(' — ').replace(/~/g, ''), null, r[0]]); } return out;
+    const M = window.ektuporiMemory, D = M?.data(); if (!D) return []; const kinds = { 2: ['hist'], 3: ['wld'], 5: ['sci', 'sci', 'inv'], 6: ['ict', 'ict', 'abbr'] }[sub] || (sub === 0 ? ['bopp', 'bsyn', 'bone', 'bidiom'] : ['word', 'word', 'prep', 'idiom', 'one', 'quote', 'char', 'spell', 'term']), out = [];
+    while (out.length < n) { const k = kinds[out.length % kinds.length], r = D[k][Math.floor(Math.random() * D[k].length)], q = M.ask(k, r); if (out.some(x => x[0] === q.q && x[6] === r[0]) || q.o.length !== 4) continue; out.push([q.q, q.o, q.o.indexOf(q.a), sub, q.a === r[1] && r.length === 5 ? r[3] : r.filter(x => typeof x === 'string' && x.length > 1).join(' — ').replace(/~/g, ''), null, r[0]]); } return out;
   }
   async function begin() {
     busy = true; render(); try { await load(); if (S.mem) await window.ektuporiMemory.load(); } catch (e) { console.warn(e); busy = false; failed = true; render(); return; }
     busy = false; failed = false; const subs = [...S.subs].sort((a, b) => a - b), list = [];
-    for (const [s, n] of share(S.size, subs)) { const extra = S.mem && s < 2 ? Math.round(n * .3) : 0; list.push(...shuffle(pool[s].slice()).slice(0, n - extra), ...fromLists(s, extra)); }
+    for (const [s, n] of share(S.size, subs)) { const extra = S.mem && [0, 1, 2, 3, 5, 6].includes(s) ? Math.round(n * (s < 2 ? .3 : .2)) : 0; list.push(...shuffle(pool[s].slice()).slice(0, n - extra), ...fromLists(s, extra)); }
     const mins = SIZES.find(x => x[0] === S.size)[1]; T = { list, ans: {}, end: Date.now() + mins * 6e4, mins, done: 0 }; keep(T); render(); window.scrollTo(0, 0);
   }
   const marks = () => { const t = { right: 0, wrong: 0, by: new Map() }; T.list.forEach((q, i) => { const b = t.by.get(q[3]) || t.by.set(q[3], [0, 0, 0]).get(q[3]); b[2]++; if (!(i in T.ans)) return; const ok = T.ans[i] === q[2]; t[ok ? 'right' : 'wrong']++; b[ok ? 0 : 1]++; }); t.skip = T.list.length - t.right - t.wrong; t.net = t.right - t.wrong * .5; return t; };
@@ -54,7 +54,7 @@
     past = log(); const all = MARKS.map((_, i) => i);
     return `<div class="mk-set"><section class="wd-sheet"><h2>${L('কত প্রশ্নের টেস্ট', 'How long a test')}</h2><div class="mk-sizes">${SIZES.map(([n, m]) => `<button type="button" data-mk="size" data-v="${n}" aria-pressed="${S.size === n}"><b>${num(n)}</b><span>${L(`${num(m)} মিনিট`, `${m} minutes`)}</span></button>`).join('')}</div>
       <h2>${L('কোন কোন বিষয়', 'Which subjects')}</h2><div class="mk-subs">${all.map(s => `<label><input type="checkbox" data-mk-sub="${s}" ${S.subs.has(s) ? 'checked' : ''}><span>${subject(s)}</span><em>${num(MARKS[s])}</em></label>`).join('')}</div>
-      <label class="mk-mem"><input type="checkbox" id="mkMem" ${S.mem ? 'checked' : ''}> ${L('বাংলা ও English-এর কিছু প্রশ্ন মুখস্থ তালিকা থেকে আসুক', 'Take some Bangla and English questions from the memorise lists')}</label>
+      <label class="mk-mem"><input type="checkbox" id="mkMem" ${S.mem ? 'checked' : ''}> ${L('কিছু প্রশ্ন মুখস্থ তালিকা থেকে আসুক', 'Take some questions from the memorise lists')}</label>
       ${failed ? `<p class="ex-count">${L('প্রশ্ন আনা গেল না। Internet সংযোগ দেখে আবার চেষ্টা করো।', 'Could not load the questions. Check your connection and try again.')}</p>` : ''}<button class="btn btn-primary mk-start" type="button" data-mk="begin" ${busy || !S.subs.size ? 'disabled' : ''}>${busy ? L('প্রশ্ন সাজানো হচ্ছে…', 'Preparing your paper…') : L('টেস্ট শুরু করো', 'Start the test')}</button><p class="wd-foot">${L('প্রতিটি ঠিক উত্তরে ১, ভুলে ০.৫০ কাটা। মাঝপথে বন্ধ করলেও উত্তর থাকে, তবে সময় চলতে থাকে। বাংলাদেশ, আন্তর্জাতিক ও ICT প্রশ্ন শুধু ৪০তম ও পরের বিসিএস থেকে আসে।', 'One mark for each right answer, 0.50 off for each wrong one. If you leave midway your answers stay, but the clock keeps running. Bangladesh, international and ICT questions come only from the 40th BCS onwards.')}</p></section>
       ${past.length ? `<section class="wd-sheet"><h2>${L('আগের টেস্ট', 'Past tests')}</h2><dl class="wd-facts">${past.slice(0, 8).map(p => `<div><dt>${new Date(p.at).toLocaleDateString(isEn() ? 'en-GB' : 'bn-BD', { day: 'numeric', month: 'short' })}</dt><dd>${num(p.net)}/${num(p.n)} <small>${L(`ঠিক ${num(p.right)}, ভুল ${num(p.wrong)}`, `${p.right} right, ${p.wrong} wrong`)}</small></dd></div>`).join('')}</dl></section>` : ''}</div>`;
   }
