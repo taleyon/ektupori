@@ -1,0 +1,65 @@
+# Ektu Pori — Personal Learning Workspace
+
+Ektu Pori is a browser-based study workspace for BCS preparation, reading, exams, vocabulary and student-life management.
+
+## Run locally
+
+This is a static web application. Serve the repository root over HTTP (not by opening `index.html` as a `file://` URL) so IndexedDB, the service worker and PWA installation work correctly.
+
+For example, with Python installed:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
+
+## Deploy to Cloudflare Pages
+
+- Connect this GitHub repository.
+- Production branch: `main`.
+- Build command: leave blank.
+- Build output directory: `/` (repository root).
+- Keep `index.html`, `sw.js`, `manifest.webmanifest`, `_headers`, `_redirects`, the JavaScript/CSS modules and `icons/` at the root.
+
+A GitHub commit is not proof of a successful Cloudflare deployment. Check the Cloudflare Pages deployment status and test the deployed URL.
+
+## Main areas
+
+- PDF Library and reading tools
+- Question Bank, MCQ Studio, timed exams and exam analysis
+- BCS syllabus, revision and mistake tracking
+- Vocabulary and newspaper reading
+- Current Affairs archive and formula library
+- To-do, daily goals, elapsed Activity Stopwatch and study calendar
+- Student Life: GPA, lab reports, assignments, routine, habits, career, finance, document vault and research
+- Job deadline tracking and reminder configuration
+- Optional Study Rooms collaboration backend
+
+## Data, privacy and backups
+
+- Most study data is stored in IndexedDB in the current browser profile and on the current device.
+- The standard app does not automatically sync personal study data to a cloud account.
+- Student Life records are local to the current device. Use Backup Export/Restore to move them.
+- PDF files are stored in browser storage. Large libraries may be limited by available browser storage.
+- Backup JSON contains personal study records and PDF file data. Keep it private.
+- Email Reminder Secret Tokens are excluded from Backup Export and must be re-entered after restoring.
+- Clearing browser site data may remove local study data. Export a backup before clearing browser storage or moving devices.
+
+## Integrations and known boundaries
+
+- The AI Study Assistant builds prompts for ChatGPT or Claude; it is not an in-app AI API connection.
+- Current Affairs and Bdjobs pages are manual save/archive workflows, not verified automatic feeds.
+- Newspaper publishers may block iframe embedding; use their official open link when needed.
+- Study Rooms uses a separate Cloudflare Worker, D1, R2 and Durable Objects backend. The backend README lists the setup steps and remaining security work. Keep it private beta until email verification, password recovery, abuse controls, file scanning, quotas, moderation and security review are completed.
+- Google Classroom is not integrated.
+
+## Validate before release
+
+Run the no-dependency release checks:
+
+```bash
+node scripts/validate-release.mjs
+```
+
+A GitHub Actions workflow runs the same validation on pushes to `main` and on pull requests. Passing static checks does not replace real browser testing. See [QUALITY_CHECKLIST.md](./QUALITY_CHECKLIST.md).
