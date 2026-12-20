@@ -56,11 +56,16 @@ function sxGpaStats(){
  const projected=(total+future)?(points+planned*future)/(total+future):current;
  return {baseC,baseG,courseCredits,coursePoints,total,points,current,future,target,planned,required,projected,courses};
 }
-function sxCard(label,value,hint,icon){return '<div class="sx-card sx-span-3"><div class="sx-between"><span class="sx-muted">'+label+'</span><span class="sx-linkicon">'+icon+'</span></div><div class="sx-stat">'+value+'</div><div class="sx-muted">'+(hint||'')+'</div></div>'}
+function sxIconMarkup(icon){
+ const map={'🎓':'graduation','▤':'notebook','▣':'clipboardCheck','⌁':'activity','▱':'briefcase','৳':'wallet','⌕':'search','◎':'target','◫':'library','↗':'chart','＋':'plus','−':'minus','≡':'listChecks','✦':'sparkles','📚':'bookOpen','📖':'bookOpen','◷':'clock'};
+ const name=map[String(icon||'')]||'sparkles';
+ return '<svg class="app-ui-icon sx-app-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ep-icon-'+name+'"></use></svg>';
+}
+function sxCard(label,value,hint,icon){return '<div class="sx-card sx-span-3"><div class="sx-between"><span class="sx-muted">'+label+'</span><span class="sx-linkicon">'+sxIconMarkup(icon)+'</span></div><div class="sx-stat">'+value+'</div><div class="sx-muted">'+(hint||'')+'</div></div>'}
 function sxButton(text,action,cls){return '<button type="button" class="sx-btn '+(cls||'')+'" data-sx-action="'+action+'">'+text+'</button>'}
 function sxEmpty(text){return '<div class="sx-empty">'+text+'</div>'}
-function sxNavCard(page,icon,title,desc){return '<button class="sx-linkcard" data-page="'+page+'"><span class="sx-linkicon">'+icon+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span></button>'}
-function sxHero(kicker,title,desc,icon){return '<section class="sx-hero"><div><div class="sx-kicker" style="color:#b9e9d4">'+kicker+'</div><h2>'+title+'</h2><p>'+desc+'</p></div><div class="sx-hero-mark">'+icon+'</div></section>'}
+function sxNavCard(page,icon,title,desc){return '<button class="sx-linkcard" data-page="'+page+'"><span class="sx-linkicon">'+sxIconMarkup(icon)+'</span><span><strong>'+title+'</strong><small>'+desc+'</small></span></button>'}
+function sxHero(kicker,title,desc,icon){return '<section class="sx-hero"><div><div class="sx-kicker" style="color:#b9e9d4">'+kicker+'</div><h2>'+title+'</h2><p>'+desc+'</p></div><div class="sx-hero-mark">'+sxIconMarkup(icon)+'</div></section>'}
 function studentHubHTML(){
  const st=sxGpaStats(),as=sxRecords('assignment'),due=as.filter(x=>x.status!=='done').length,hab=sxRecords('habit'),done=hab.filter(h=>(h.doneDates||[]).includes(sxNow())).length,career=sxRecords('career').length;
  const shortcuts=[['university','🎓','University & GPA','Credit-based CGPA ও future target'],['labstudio','▤','Lab Report Studio','Cover তৈরি ও Print to PDF'],['assignments','▣','Assignments & Projects','Submission ও project tracking'],['routine','◷','Routine & Attendance','Class schedule ও present history'],['habits','⌁','Habits & Skills','দৈনিক লক্ষ্য ও skill progress'],['career','▱','Career & Scholarships','Job, internship ও scholarship'],['finance','৳','Student Finance','Income, expense ও budget'],['vault','▣','Document Vault','Certificates ও academic files'],['research','⌕','Research Library','Paper, DOI ও references']];
