@@ -37,9 +37,9 @@ function duplicateCount(items){
 }
 function mcqStudioHtml(){
  return '<section class="mcqe-panel"><div class="mcqe-head"><div><div class="mcqe-kicker">QUESTION BUILDER</div><h3>MCQ Studio</h3><p>একটি প্রশ্ন হাতে লিখো, অনেকগুলো প্রশ্ন Paste করো, অথবা Google Sheets থেকে Import করো।</p></div><div class="mcqe-count"><b>'+((allQuestions||[]).length)+'</b><span>Saved MCQ</span></div></div><div class="mcqe-grid">'+
- '<button type="button" class="mcqe-choice" data-mcq-easy="quick"><span class="mcqe-icon">✍️</span><strong>একটি প্রশ্ন তৈরি</strong><small>Question, চারটি Option, Answer ও Explanation লিখে Save করো।</small><em>Quick Add →</em></button>'+
- '<button type="button" class="mcqe-choice" data-mcq-easy="bulk"><span class="mcqe-icon">▤</span><strong>অনেকগুলো প্রশ্ন Paste</strong><small>বাংলা বা English Format-এ একসঙ্গে অনেক MCQ Paste করে Preview দেখো।</small><em>Bulk Paste →</em></button>'+
- '<button type="button" class="mcqe-choice" data-mcq-easy="sheet"><span class="mcqe-icon">▦</span><strong>Google Sheets / CSV</strong><small>Sheets থেকে Copy-Paste অথবা CSV ফাইল Upload করো।</small><em>Import Sheet →</em></button>'+
+ '<button type="button" class="mcqe-choice" data-mcq-easy="quick"><span class="mcqe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ep-icon-clipboardList"></use></svg></span><strong>একটি প্রশ্ন তৈরি</strong><small>Question, চারটি Option, Answer ও Explanation লিখে Save করো।</small><em>Quick Add →</em></button>'+
+ '<button type="button" class="mcqe-choice" data-mcq-easy="bulk"><span class="mcqe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ep-icon-listChecks"></use></svg></span><strong>অনেকগুলো প্রশ্ন Paste</strong><small>বাংলা বা English Format-এ একসঙ্গে অনেক MCQ Paste করে Preview দেখো।</small><em>Bulk Paste →</em></button>'+
+ '<button type="button" class="mcqe-choice" data-mcq-easy="sheet"><span class="mcqe-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ep-icon-upload"></use></svg></span><strong>Google Sheets / CSV</strong><small>Sheets থেকে Copy-Paste অথবা CSV ফাইল Upload করো।</small><em>Import Sheet →</em></button>'+
  '</div><div class="mcqe-foot"><span>✓ Duplicate Check</span><span>✓ Import Preview</span><span>✓ Subject / Topic / Year Tag</span><span class="mcqe-ai">AI PDF/Image Import: AI OCR connection প্রয়োজন</span></div></section>';
 }
 function addQuickModal(){
