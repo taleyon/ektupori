@@ -41,6 +41,16 @@ A GitHub commit is not proof of a successful Cloudflare deployment. Check the Cl
 - Job deadline tracking and reminder configuration
 - Optional Study Rooms collaboration backend
 
+## Study Room server
+
+`server/worker.js` runs on the same Cloudflare Worker that serves the site. It holds student accounts (ID + password, no email), rooms with join codes, live chat and small file sharing. Storage is one SQLite-backed Durable Object, created on the first deploy by the migration in `wrangler.jsonc`, so no API key, database id or secret is needed. Passwords are stored as salted PBKDF2 hashes and sessions as hashes of random tokens in an HttpOnly cookie. Messages are not end-to-end encrypted: whoever controls the Cloudflare account can read them.
+
+Run it locally with `npx wrangler dev`.
+
+## The world
+
+`world.js` draws the page from `world/*.json` (Natural Earth maps, 197 countries, 38 straits and canals, UN and other facts). Nobel laureates come live from nobelprize.org through `/api/nobel`. Everything else is fixed text: edit the JSON, and update `checked` in `world/facts.json`, when an office-holder or member count changes.
+
 ## Interface code
 
 - `theme.css` holds the visual system and loads last. `workspace.js` draws the dashboard, subjects, PDF shelf, classes, timer, calendar and study mode. `reader.js` is the PDF reader.

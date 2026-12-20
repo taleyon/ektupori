@@ -1,3 +1,15 @@
-backend/**
+.git
+.github
+.gitignore
+.wrangler
+.assetsignore
+node_modules
+package.json
+package-lock.json
+wrangler.jsonc
+server
+scripts
+README.md
+QUALITY_CHECKLIST.md
 STUDENT_LIFE_V6.md
-Ektu_Pori_PWA_Full_Kit_v5_3/**
+Ektu_Pori_PWA_Full_Kit_v5_3

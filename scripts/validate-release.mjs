@@ -21,6 +21,7 @@ const mcqLibrary = read('mcq-library.js');
 const preferences = read('preferences.js');
 const workspace = read('workspace.js');
 const reader = read('reader.js');
+const world = read('world.js');
 const interfaceText = read('i18n.js');
 const styles = [
   'preferences.css',
@@ -30,7 +31,8 @@ const styles = [
   'mcq-easy.css',
   'mcq-library.css',
   'ui-icons.css',
-  'theme.css'
+  'theme.css',
+  'world.css'
 ];
 
 function parseJavaScript(source, label) {
@@ -46,6 +48,7 @@ parseJavaScript(mcqLibrary, 'mcq-library.js');
 parseJavaScript(preferences, 'preferences.js');
 parseJavaScript(workspace, 'workspace.js');
 parseJavaScript(reader, 'reader.js');
+parseJavaScript(world, 'world.js');
 parseJavaScript(interfaceText, 'i18n.js');
 parseJavaScript(serviceWorker, 'sw.js');
 
@@ -97,6 +100,14 @@ for (const name of ['dashboardHTML', 'subjectsHTML', 'libraryHTML', 'calendarHTM
   check(workspace.includes(`window.${name}=`), `Workspace provides ${name}`);
 }
 check(reader.includes('window.ektuReader='), 'PDF reader is available');
+
+const countries = JSON.parse(read('world/countries.json'));
+const straits = JSON.parse(read('world/straits.json'));
+check(countries.filter((c) => !c.u).length === 193 && countries.every((c) => c.b && c.e && c.cb && c.ce && c.mb && c.me), 'All 193 UN members have names, capitals and currencies in both languages');
+const missingWorld = [...countries.map((c) => `world/flags/${c.c}.svg`), ...straits.map((s) => `world/straits/${s.id}.json`)].filter((file) => !existsSync(path.join(root, file)));
+check(missingWorld.length === 0, `Every flag and strait map exists (missing: ${missingWorld.join(', ') || 'none'})`);
+check(/startsWith\('\/api\/'\)\) return/.test(serviceWorker), 'Private chat data is never cached by the service worker');
+check(read('.assetsignore').split('\n').includes('server'), 'Server code is not published as a site file');
 
 // Every translation line needs a source and a translation, and the same numbers on both sides.
 const textWindow = {};

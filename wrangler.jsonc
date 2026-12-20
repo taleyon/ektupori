@@ -1,0 +1,12 @@
+{
+  // One Worker serves the site files and the Study Room. No API key, database id or secret is needed:
+  // the first deploy creates the "Hub" storage by itself.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ektupori-std",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-06-01",
+  "keep_vars": true,
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "Hub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Hub"] }]
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ektupori-bcs-shell-v23';
+const CACHE_NAME = 'ektupori-bcs-shell-v24';
 const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
@@ -19,6 +19,11 @@ const APP_SHELL = [
   './workspace.js',
   './reader.js',
   './i18n.js',
+  './world.js',
+  './world.css',
+  './world/countries.json',
+  './world/facts.json',
+  './world/straits.json',
   './vendor/fonts/anek-bangla-bengali-wght-normal.woff2',
   './vendor/fonts/anek-bangla-latin-wght-normal.woff2',
   './vendor/pdfjs/pdf.min.mjs',
@@ -30,7 +35,7 @@ const APP_SHELL = [
   './icons/favicon-32.png'
 ];
 
-const STATIC_ASSET_RE = /\.(?:css|js|mjs|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf|otf|pfb)$/i;
+const STATIC_ASSET_RE = /\.(?:css|js|mjs|webmanifest|png|jpe?g|webp|svg|ico|woff2?|ttf|otf|pfb|json)$/i;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -72,6 +77,8 @@ self.addEventListener('fetch', event => {
   // External sites such as YouTube, Google, translator and newspaper publishers
   // keep their own caching and authentication rules.
   if (url.origin !== self.location.origin) return;
+  // Study Room and Nobel requests always go to the server, and private files are never kept.
+  if (url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {

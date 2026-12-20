@@ -25,7 +25,7 @@
 
   const pageMap = {
     dashboard:'home',youtube:'playSquare',jobs:'briefcase',goals:'target',
-    syllabus:'checkCircle',revisions:'repeat',mistakes:'puzzle',calendar:'calendar',
+    syllabus:'checkCircle',revisions:'repeat',mistakes:'puzzle',calendar:'calendar',world:'globe',studyrooms:'users',
     library:'bookOpen',notes:'notebook',todos:'listChecks',exam:'clipboardCheck',
     vocabulary:'book',analysis:'chart',questionbank:'clipboardList',currentaffairs:'newspaper',
     newspapers:'newspaper',formulas:'sigma',aiassistant:'bot',settings:'wrench',
