@@ -110,7 +110,7 @@
   }
   const redraw = top => { if (here()) render(); else if (currentPage === 'history') window.ektuporiHistory?.render(); if (top) window.scrollTo(0, 0); };
   const acts = {
-    open(v) { const t = topic(v); S.q = ''; if (t.g === 'history') { window.ektuporiHistory.go(v); return; } S.topic = v; if (here()) redraw(true); else setPage('bangladesh'); },
+    open(v) { const t = topic(v); S.q = ''; if (t.g === 'lit') { window.ektuporiWriters.open(v); return; } if (t.g === 'history') { window.ektuporiHistory.go(v); return; } S.topic = v; if (here()) redraw(true); else setPage('bangladesh'); },
     past: v => window.ektuporiHistory.go(v),
     back() { S.topic = ''; redraw(true); }, again: () => open(),
     hide() { S.hide = !S.hide; const y = scrollY; redraw(); window.scrollTo(0, y); },

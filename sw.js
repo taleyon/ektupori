@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ektupori-bcs-shell-v28';
+const CACHE_NAME = 'ektupori-bcs-shell-v29';
 const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
@@ -28,6 +28,8 @@ const APP_SHELL = [
   './writers.js',
   './memory.js',
   './mock.js',
+  './translate.js',
+  './newsroom.js',
   './memory/exams.json',
   './memory/word.json',
   './memory/prep.json',
@@ -42,8 +44,13 @@ const APP_SHELL = [
   './memory/bprov.json',
   './memory/bspell.json',
   './memory/bpron.json',
+  './memory/quote.json',
+  './memory/char.json',
+  './memory/term.json',
   './exams/index.json',
   './world/writers.json',
+  './world/writers-en.json',
+  './world/translation.json',
   './world/bcs-syllabus.json',
   './world/topics.json',
   './world/bd-map.json',

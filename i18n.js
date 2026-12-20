@@ -47,6 +47,7 @@ GPA হিসাব => GPA planner
 পরীক্ষার ডিরেক্টরি => Exam directory
 বিসিএস সিলেবাস => BCS syllabus
 সাহিত্যিক => Writers
+অনুবাদ => Translation
 বিশ্ব পরিচয় => The world
 চাকরি => Jobs
 চাকরির আবেদন => Job applications

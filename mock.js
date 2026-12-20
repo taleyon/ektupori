@@ -22,7 +22,7 @@
     for (const [s] of raw.sort((a, b) => b[1] % 1 - a[1] % 1)) if (left-- > 0) out.set(s, out.get(s) + 1); return out;
   }
   function fromLists(sub, n) {
-    const M = window.ektuporiMemory, D = M?.data(); if (!D) return []; const kinds = sub === 0 ? ['bopp', 'bsyn', 'bone', 'bidiom'] : ['word', 'word', 'prep', 'idiom', 'one', 'spell'], out = [];
+    const M = window.ektuporiMemory, D = M?.data(); if (!D) return []; const kinds = sub === 0 ? ['bopp', 'bsyn', 'bone', 'bidiom'] : ['word', 'word', 'prep', 'idiom', 'one', 'quote', 'char', 'spell', 'term'], out = [];
     while (out.length < n) { const k = kinds[out.length % kinds.length], r = D[k][Math.floor(Math.random() * D[k].length)], q = M.ask(k, r); if (out.some(x => x[0] === q.q && x[6] === r[0]) || q.o.length !== 4) continue; out.push([q.q, q.o, q.o.indexOf(q.a), sub, r.filter(x => typeof x === 'string' && x.length > 1).join(' — ').replace(/~/g, ''), null, r[0]]); } return out;
   }
   async function begin() {

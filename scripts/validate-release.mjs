@@ -125,10 +125,11 @@ check(papers.every(([x, rows]) => x.n.every(Boolean) && rows.length === x.c && r
 const badRows = papers.flatMap(([x, rows]) => rows.map((r, i) => [x.id, i, r])).filter(([, , r]) => !r[0] || r[1].length < 3 || r[1].some((o) => !o) || !r[1][r[2]] || !exams.s[r[3]] || (r[4] === 2) !== Array.isArray(r[6]));
 check(badRows.length === 0, `Every exam question has options, an answer and a subject (bad: ${badRows.slice(0, 5).map((b) => b.slice(0, 2).join(':')).join(', ') || 'none'})`);
 check(Array.from({ length: 41 }, (_, i) => i + 10).every((n) => exams.x.some((x) => x.id === `bcs-${n}`)), 'Every BCS from the 10th to the 50th is in the directory');
-const writers = JSON.parse(read('world/writers.json')), bcs = JSON.parse(read('world/bcs-syllabus.json'));
-check(writers.length >= 50 && writers.every((w) => w.w.length && w.k.length && [w.n, w.l, w.g, ...w.f, ...w.w, ...w.k].every((r) => pairs([r]))), 'Every writer profile has both languages');
+const writers = [...JSON.parse(read('world/writers.json')), ...JSON.parse(read('world/writers-en.json'))], translation = JSON.parse(read('world/translation.json')), bcs = JSON.parse(read('world/bcs-syllabus.json'));
+check(translation.rules.every((r) => r.length === 7 && r.every(Boolean)) && [...translation.bnen, ...translation.enbn].every((r) => r.length === 3 && r.every(Boolean)), 'Translation rules and passages are complete');
+check(writers.length >= 115 && new Set(writers.map((w) => w.id)).size === writers.length && writers.every((w) => w.w.length && w.k.length && [w.n, w.l, w.g, ...w.f, ...w.w, ...w.k].every((r) => pairs([r]))), 'Every writer profile has both languages');
 check(bcs.p.reduce((a, s) => a + s.m, 0) === 200 && bcs.w.every((w) => w.m === w.r.reduce((a, r) => a + r[2], 0)), 'Syllabus marks add up');
-const lists = { word: 6, prep: 3, idiom: 3, gv: 3, one: 3, spell: 3, bopp: 2, bsyn: 2, bone: 2, bidiom: 2, bprov: 2, bspell: 3, bpron: 2 };
+const lists = { word: 6, prep: 3, idiom: 3, gv: 3, one: 3, spell: 3, bopp: 2, bsyn: 2, bone: 2, bidiom: 2, bprov: 2, bspell: 3, bpron: 2, quote: 3, char: 3, term: 3 };
 const badLists = Object.entries(lists).filter(([k, n]) => { const rows = JSON.parse(read(`memory/${k}.json`)); return new Set(rows.map((r) => r[0])).size !== rows.length || !rows.every((r) => r.length === n + 1 && r.slice(0, n).every(Boolean) && r[n].every((i) => exams.x[i])); });
 check(badLists.length === 0, `Every memorise list is complete and has no repeats (bad: ${badLists.map((x) => x[0]).join(', ') || 'none'})`);
 const missingWorld = [...countries.map((c) => `world/flags/${c.c}.svg`), ...straits.map((s) => `world/straits/${s.id}.json`)].filter((file) => !existsSync(path.join(root, file)));
