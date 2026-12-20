@@ -11,7 +11,7 @@
 .focus-panel:before { content:""; position:absolute; width:310px; height:310px; border-radius:50%; right:-170px; top:-190px; background:radial-gradient(circle,rgba(27,154,109,.12),transparent 68%); pointer-events:none; }
 .focus-panel-heading,.activity-summary-head { display:flex; align-items:center; justify-content:space-between; gap:12px; position:relative; z-index:1; }
 .focus-panel-heading .panel-title { font-size:16px; margin-top:3px; }
-.focus-session-chip { padding:7px 11px; border:1px solid #d9eae0; border-radius:999px; background:#f2faf5; color:#297456; font-size:10px; font-weight:850; letter-spacing:.2px; }
+.activity-mode-chip { padding:7px 11px; border:1px solid #d9eae0; border-radius:999px; background:#f2faf5; color:#297456; font-size:10px; font-weight:850; letter-spacing:.2px; }
 .focus-stage { margin:17px 0 20px; padding:17px 18px 15px; border:1px solid #e2eee6; border-radius:20px; background:linear-gradient(145deg,#f7fcf8,#eff8f1 64%,#f4faf4); }
 .focus-stage-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .focus-mode-label { display:inline-flex; align-items:center; gap:7px; color:#267354; font-size:10px; font-weight:900; letter-spacing:1.25px; }
@@ -235,7 +235,7 @@
 :root[data-theme="dark"] .activity-summary-card:after { background:rgba(255,255,255,.025); }
 :root[data-theme="dark"] .activity-summary-footer { border-color:#2d4439; }
 :root[data-theme="dark"] .summary-card-label,:root[data-theme="dark"] .summary-card-foot { color:#9eb6a8; }
-:root[data-theme="dark"] .focus-session-chip { background:#20392f; border-color:#345745; color:#b4dbc5; }
+:root[data-theme="dark"] .activity-mode-chip { background:#20392f; border-color:#345745; color:#b4dbc5; }
 :root[data-theme="dark"] .focus-kicker { color:#88caa6; }
 :root[data-theme="dark"] .activity-history-panel .activity-row:hover { background:#1d3027; }
 :root[data-theme="dark"] .pro-trend-svg text { fill:#a1b6a8; }
@@ -467,3 +467,14 @@
 .reader-summary-icon,.reader-heading-icon,.reader-timer-icon,.dropzone-icon .app-ui-icon { stroke-linejoin:round; }
 .nav-icon.icon-standardized { display:grid; place-items:center; }
 .nav-icon.icon-standardized .app-ui-icon { width:19px; height:19px; }
+
+/* Remaining icon placements */
+.confidence-stars { display:inline-flex; align-items:center; gap:2px; vertical-align:-3px; margin-left:4px; }
+.confidence-stars svg { width:13px; height:13px; fill:none; stroke:#d7a243; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.confidence-stars svg.is-filled { fill:#e5b14d; stroke:#c88b29; }
+.exam-summary-icon { display:grid; place-items:center; width:29px; height:29px; border-radius:9px; background:#edf4ff; color:#5577a4; }
+.exam-summary-icon .app-ui-icon { width:17px; height:17px; }
+.btn .app-ui-icon { display:inline-block; width:15px; height:15px; vertical-align:-3px; margin-right:5px; }
+.reader-panel-heading .app-ui-icon { margin-right:0; }
+:root[data-theme="dark"] .exam-summary-icon { background:#253951; color:#b2c9ed; }
+:root[data-theme="dark"] .confidence-stars svg.is-filled { fill:#b48a3f; stroke:#e5bb70; }
