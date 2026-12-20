@@ -76,3 +76,14 @@
 @media(max-width:460px) {
   .quick-icon { width:39px; height:39px; flex-basis:39px; border-radius:12px; }
 }
+/* Universal icon placements beyond the dashboard */
+.nav-icon .app-ui-icon { width:19px; height:19px; }
+.quick-icon .app-ui-icon,.stat-icon .app-ui-icon { pointer-events:none; }
+.reader-tool-btn { display:inline-flex; align-items:center; gap:7px; }
+.reader-tool-btn .app-ui-icon { width:16px; height:16px; }
+.reader-summary-icon { display:inline-block; width:17px; height:17px; vertical-align:-3px; margin-right:7px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.reader-panel-heading { display:flex; align-items:center; gap:9px; }
+.reader-heading-icon { width:17px; height:17px; color:#1a815b; }
+.reader-heading-icon .app-ui-icon { width:17px; height:17px; }
+:root[data-theme="dark"] .reader-heading-icon { color:#9ad8b3; }
+:root[data-theme="dark"] .mcqe-icon { background:linear-gradient(145deg,#203a2d,#1a3025); border-color:#3a5543; color:#a4dcb8; }
