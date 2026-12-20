@@ -511,7 +511,7 @@ function activityHTML(){
  return `<div class="section-head activity-page-head"><div><div class="section-title">Activity Timer & Time Analytics</div><div class="section-desc">তুমি যতক্ষণ পড়বে, Timer ততক্ষণ সময় গুনবে। Study বা Waste বেছে নিয়ে সময় রেকর্ড করো।</div></div><span class="tag ${running?'green':'blue'}">${running?'● Timer চলছে':'Timer বন্ধ'}</span></div>
  <div class="grid two-col activity-top-grid">
   <div class="panel focus-panel">
-   <div class="focus-panel-heading"><div><div class="focus-kicker">YOUR STUDY TIMER</div><div class="panel-title">Activity Stopwatch</div></div><span class="focus-session-chip">${mode}</span></div>
+   <div class="focus-panel-heading"><div><div class="focus-kicker">YOUR STUDY TIMER</div><div class="panel-title">Activity Stopwatch</div></div><span class="activity-mode-chip">${mode}</span></div>
    <div class="focus-stage" data-focus-stage>
     <div class="focus-stage-top"><span class="focus-mode-label"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ep-icon-clock"></use></svg> STOPWATCH</span><span class="activity-status">${running?'RUNNING':seconds?'PAUSED':'READY'}</span></div>
     <div class="focus-clock" data-state="${running?'running':seconds?'paused':'ready'}">
