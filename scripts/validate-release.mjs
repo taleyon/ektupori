@@ -92,6 +92,8 @@ check(html.includes('secretsOmitted'), 'Backup export records omitted secret set
 check(!/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(html), 'No personal email address is hard-coded in the app');
 check((html.match(/function getMailSettings\(\)/g) || []).length === 1, 'Mail settings accessor is defined once');
 
+check(html.includes('function buildGlobalSearchIndex()') && html.includes('openGlobalSearch()'), 'Universal Search is wired into the study workspace');
+check(html.includes('async function renderStorageHealth()') && html.includes('request-storage-persist'), 'Browser storage health and persistence controls are present');
 check(html.includes('const PAGE_STORE_MAP=') && html.includes('await refreshPageData(currentPage)'), 'Core navigation loads page-specific IndexedDB stores');
 check(studentSuite.includes('await refreshPageData(currentPage)'), 'Student Life uses page-specific data loading');
 
