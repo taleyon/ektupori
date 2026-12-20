@@ -405,3 +405,65 @@
  .analysis-donut strong { font-size:24px; }
  .analysis-trend-svg { min-height:135px; }
 }
+
+/* Stopwatch correction: elapsed time, no countdown and no session counter */
+.focus-clock-ring {
+  background:conic-gradient(from -90deg,#e4ab48 0deg,#90cda7 115deg,#16865b 245deg,#e4ab48 360deg);
+  box-shadow:0 15px 34px rgba(31,111,74,.12),inset 0 0 0 1px rgba(255,255,255,.7);
+}
+.focus-clock[data-state="running"] .focus-clock-ring {
+  animation:stopwatchHalo 2.8s ease-in-out infinite;
+  box-shadow:0 0 0 8px rgba(30,143,98,.06),0 17px 42px rgba(21,139,92,.18);
+}
+@keyframes stopwatchHalo {
+  0%,100% { filter:saturate(1); }
+  50% { filter:saturate(1.25) brightness(1.025); }
+}
+.focus-clock-caption { letter-spacing:2.4px; }
+.focus-clock-note { max-width:235px; }
+.activity-live.activity-display {
+  font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum";
+  font-size:clamp(55px,7vw,78px);
+  letter-spacing:-3.5px;
+}
+.focus-timer-caption { display:flex; justify-content:space-between; gap:10px; margin-top:8px; color:#81968a; font-size:9px; font-weight:850; letter-spacing:.8px; }
+.focus-timer-caption span { display:inline-flex; align-items:center; gap:7px; }
+.focus-pulse-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#8aa497; }
+.focus-clock[data-state="running"] ~ .focus-timer-caption .focus-pulse-dot { background:#1ba16d; box-shadow:0 0 0 4px #1ba16d20; animation:timerDot 1.4s ease-in-out infinite; }
+@keyframes timerDot { 50% { box-shadow:0 0 0 7px #1ba16d08; } }
+.focus-actions { display:grid!important; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(76px,.62fr); gap:9px; }
+.focus-actions .btn { min-width:0; padding-left:10px; padding-right:10px; white-space:nowrap; }
+.focus-actions .activity-reset { background:#f4f6f5; color:#657c70; border:1px solid #dfe8e1; }
+.focus-actions .activity-reset:disabled { opacity:.45; cursor:not-allowed; }
+.focus-motivation-mark { display:grid; place-items:center; }
+.focus-motivation-mark svg { width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.activity-summary-cards { grid-template-columns:1fr; }
+.reader-timer-icon { width:15px; height:15px; margin-right:6px; vertical-align:-3px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.reader-timer-title { display:inline-flex; align-items:center; gap:2px; }
+.timer-controls { display:grid!important; grid-template-columns:1.15fr 1fr .72fr; gap:7px; }
+.timer-controls button { min-width:0; white-space:nowrap; }
+.timer-clear { background:#eaf3ed; color:#417158; }
+.dropzone-icon { display:grid; place-items:center; width:52px; height:52px; margin:0 auto 10px; border-radius:15px; background:#eaf6ee; color:#187a56; }
+.dropzone-icon .app-ui-icon { width:26px; height:26px; }
+:root[data-theme="dark"] .focus-clock-ring { background:conic-gradient(from -90deg,#c99442 0deg,#4a9c76 115deg,#1c8b5e 245deg,#c99442 360deg); }
+:root[data-theme="dark"] .focus-clock[data-state="running"] .focus-clock-ring { box-shadow:0 0 0 8px rgba(30,143,98,.1),0 17px 42px rgba(0,0,0,.24); }
+:root[data-theme="dark"] .focus-timer-caption { color:#9ab2a3; }
+:root[data-theme="dark"] .focus-actions .activity-reset { background:#263a2e; color:#bdd3c4; border-color:#3a5041; }
+:root[data-theme="dark"] .timer-clear { background:#263a2e; color:#bdd3c4; }
+:root[data-theme="dark"] .dropzone-icon { background:#203d30; color:#a0d9b7; }
+@media(max-width:760px) {
+  .focus-actions { grid-template-columns:1fr 1fr .8fr; }
+  .activity-live.activity-display { font-size:clamp(46px,10vw,65px); letter-spacing:-2px; }
+}
+@media(max-width:420px) {
+  .focus-actions { grid-template-columns:1fr 1fr; }
+  .focus-actions .activity-reset { grid-column:1/-1; }
+  .timer-controls { grid-template-columns:1fr 1fr; }
+  .timer-controls .timer-clear { grid-column:1/-1; }
+}
+
+/* Refined global icon details */
+.reader-summary-icon,.reader-heading-icon,.reader-timer-icon,.dropzone-icon .app-ui-icon { stroke-linejoin:round; }
+.nav-icon.icon-standardized { display:grid; place-items:center; }
+.nav-icon.icon-standardized .app-ui-icon { width:19px; height:19px; }
