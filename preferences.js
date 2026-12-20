@@ -221,13 +221,17 @@
     'ইংরেজি':'English',
     'Light mode':'Light mode',
     'Dark mode':'Dark mode',
-    'Language':'Language',
+    'Language':'ভাষা',
+    'Dark mode':'ডার্ক মোড',
+    'Light mode':'লাইট মোড',
+    'Switch to light mode':'লাইট মোডে যাও',
+    'Switch to dark mode':'ডার্ক মোডে যাও',
     'বাংলা':'Bangla',
     'English':'English'
   };
 
   const SKIP_SELECTOR = [
-    'script','style','textarea','input','select','option','[contenteditable="true"]',
+    'script','style','textarea','input','[contenteditable="true"]',
     '.brand','.brand-hero','.book-name','.row-title','.row-sub','.note-title','.note-preview',
     '.todo-text','.vocab-word','.vocab-meaning','.quiz-question','.option','.reader-book-title',
     '.reader-note-item p','.job-title','.job-org','.question-text','.mcq-question',
@@ -342,6 +346,12 @@
       button.setAttribute('aria-pressed', String(theme === 'dark'));
       button.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
       button.title = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
+      const savedAttributes = originalAttrs.get(button);
+      if (savedAttributes) {
+        savedAttributes.title = button.title;
+        savedAttributes['aria-label'] = button.getAttribute('aria-label');
+      }
+      translateAttributes(button);
       const icon = button.querySelector('svg');
       if (icon) {
         icon.innerHTML = theme === 'dark'
