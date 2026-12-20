@@ -281,6 +281,23 @@
     'এই Browser storage estimate API দেয় না।':'This browser does not provide the storage estimate API.',
     'তোমার PDF, নোট ও পড়ার তথ্য এই Browser/Device-এ থাকে।':'Your PDFs, notes and study data stay in this browser/device.',
     'Browser-managed storage':'Browser-managed storage',
+    'Weekly Study Plan':'Weekly Study Plan',
+    'PLAN YOUR WEEK':'PLAN YOUR WEEK',
+    'Add a study plan':'Add a study plan',
+    'Save weekly plan':'Save weekly plan',
+    'Study time (minutes)':'Study time (minutes)',
+    'MCQ target':'MCQ target',
+    'Chapter / Topic':'Chapter / Topic',
+    'Personal note (optional)':'Personal note (optional)',
+    'Mark done':'Mark done',
+    'No plan added':'No plan added',
+    'Topic-wise Performance':'Topic-wise Performance',
+    'সর্বনিম্ন accuracy-র Topic আগে · শুধু tagged প্রশ্ন':'Lowest-accuracy topics first · tagged questions only',
+    'Topic tag-সহ প্রশ্ন এখনো নেই':'No topic-tagged questions yet',
+    'MCQ Import করার সময় Subject ও Topic যোগ করলে এখানে অধ্যায়ভিত্তিক ফলাফল দেখা যাবে।':'Add Subject and Topic tags when importing MCQs to see chapter-level results here.',
+    'Study Plan-এর তথ্য ও target যাচাই করো।':'Check the Study Plan date and targets.',
+    'Weekly Study Plan সংরক্ষণ হয়েছে':'Weekly Study Plan saved',
+    'এই Study Plan মুছে ফেলবে?':'Delete this Study Plan?',
   };
 
   const SKIP_SELECTOR = [
