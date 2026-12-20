@@ -46,7 +46,7 @@
   }
   function directory() {
     const total = I.x.reduce((a, x) => a + x.c, 0);
-    return `<p class="tp-lead">${L(`${num(I.x.length)}টি পরীক্ষার ${num(total)}টি প্রশ্ন। কিছু প্রশ্ন সেই সময়ের তথ্য নিয়ে করা (দাম, পদে কে আছেন, সদস্যসংখ্যা); এখন উত্তর আলাদা হতে পারে।`, `${total} questions from ${I.x.length} exams. Some ask about facts of their time (prices, office-holders, member counts), so today’s answer may differ.`)}</p>
+    return `<section class="mm-today"><div><h2>${L('মডেল টেস্ট', 'Model test')}</h2><p>${L('বিগত প্রশ্ন থেকে প্রতিবার নতুন সেট, আসল পরীক্ষার নম্বর বণ্টনে।', 'A new set every time from past papers, with the real mark distribution.')}</p></div><div class="mm-go"><button class="btn" type="button" data-page="mock">${L('টেস্ট দাও', 'Take a test')}</button></div></section><p class="tp-lead">${L(`${num(I.x.length)}টি পরীক্ষার ${num(total)}টি প্রশ্ন। কিছু প্রশ্ন সেই সময়ের তথ্য নিয়ে করা (দাম, পদে কে আছেন, সদস্যসংখ্যা); এখন উত্তর আলাদা হতে পারে।`, `${total} questions from ${I.x.length} exams. Some ask about facts of their time (prices, office-holders, member counts), so today’s answer may differ.`)}</p>
       ${GROUPS.map(([g, bn, en]) => { const list = I.x.filter(x => x.g === g); return `<section class="ex-group"><h2>${L(bn, en)}<span>${num(list.length)}</span></h2><div class="ex-grid">${list.map(x => { const s = scores[x.id]; return `<button type="button" data-ex="open" data-v="${x.id}"><b>${at(x.n)}</b><span>${L(`${num(x.c)}টি প্রশ্ন, ব্যাখ্যা ${num(x.e)}`, `${x.c} questions, ${x.e} explained`)}${s ? `<em>${L(`ঠিক ${num(s[0])}/${num(s[1])}`, `${s[0]}/${s[1]} right`)}</em>` : ''}</span></button>`; }).join('')}</div></section>`; }).join('')}`;
   }
   const here = () => currentPage === 'exams';
@@ -92,7 +92,7 @@
   let wait; document.addEventListener('input', e => { if (e.target.id !== 'exSearch') return; S.q = e.target.value; clearTimeout(wait); wait = setTimeout(search, 250); });
   async function open() { failed = false; render(); if (I) return; try { I = await get('index'); scores = keep('scores'); } catch { failed = true; } render(); }
   window.addEventListener('ektupori:languagechange', () => { if (here()) render(); });
-  window.ektuporiExams = { open: async id => { setPage('exams'); await open(); if (I && exam(id)) acts.open(id); } };
+  window.ektuporiExams = { paper: async id => { if (!files.has(id)) files.set(id, await get(id)); return files.get(id); }, index: async () => I ||= await get('index'), open: async id => { setPage('exams'); await open(); if (I && exam(id)) acts.open(id); } };
   titles.exams = ['পরীক্ষার ডিরেক্টরি', ''];
   const previousRender = renderPage;
   renderPage = async function () { if (currentPage !== 'exams') return previousRender(); await open(); };

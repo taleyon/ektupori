@@ -128,6 +128,9 @@ check(Array.from({ length: 41 }, (_, i) => i + 10).every((n) => exams.x.some((x)
 const writers = JSON.parse(read('world/writers.json')), bcs = JSON.parse(read('world/bcs-syllabus.json'));
 check(writers.length >= 50 && writers.every((w) => w.w.length && w.k.length && [w.n, w.l, w.g, ...w.f, ...w.w, ...w.k].every((r) => pairs([r]))), 'Every writer profile has both languages');
 check(bcs.p.reduce((a, s) => a + s.m, 0) === 200 && bcs.w.every((w) => w.m === w.r.reduce((a, r) => a + r[2], 0)), 'Syllabus marks add up');
+const lists = { word: 6, prep: 3, idiom: 3, gv: 3, one: 3, spell: 3, bopp: 2, bsyn: 2, bone: 2, bidiom: 2, bprov: 2, bspell: 3, bpron: 2 };
+const badLists = Object.entries(lists).filter(([k, n]) => { const rows = JSON.parse(read(`memory/${k}.json`)); return new Set(rows.map((r) => r[0])).size !== rows.length || !rows.every((r) => r.length === n + 1 && r.slice(0, n).every(Boolean) && r[n].every((i) => exams.x[i])); });
+check(badLists.length === 0, `Every memorise list is complete and has no repeats (bad: ${badLists.map((x) => x[0]).join(', ') || 'none'})`);
 const missingWorld = [...countries.map((c) => `world/flags/${c.c}.svg`), ...straits.map((s) => `world/straits/${s.id}.json`)].filter((file) => !existsSync(path.join(root, file)));
 check(missingWorld.length === 0, `Every flag and strait map exists (missing: ${missingWorld.join(', ') || 'none'})`);
 check(/startsWith\('\/api\/'\)\) return/.test(serviceWorker), 'Private chat data is never cached by the service worker');
