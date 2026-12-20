@@ -2,11 +2,15 @@
   'use strict';
 
   const iconMap = {
-    '📚':'filePlus', '📖':'bookOpen', '☑':'listChecks', '✍':'clipboardCheck',
-    '💼':'briefcase', '🎯':'target', '🔁':'repeat', '🧩':'puzzle',
-    '🗓':'calendar', '⏱':'clock', '▤':'book', '✎':'notebook',
-    '◷':'clock', '📕':'bookOpen', '📘':'bookOpen', '📝':'notebook',
-    '📒':'notebook', '📅':'calendar', '▶':'playSquare', '📄':'filePlus'
+    '📚':'filePlus','📖':'bookOpen','☑':'listChecks','✍':'clipboardCheck',
+    '💼':'briefcase','🎯':'target','🔁':'repeat','🧩':'puzzle','🗓':'calendar',
+    '⏱':'clock','▤':'notebook','✎':'notebook','◷':'clock','📕':'bookOpen',
+    '📘':'bookOpen','📝':'notebook','📒':'notebook','📅':'calendar','▶':'playSquare',
+    '📄':'filePlus','✉':'mail','🌐':'languages','🧮':'calculator','🧠':'brain',
+    '📁':'folder','📎':'paperclip','👥':'users','💬':'message','✦':'sparkles',
+    '♧':'users','🎓':'graduation','▣':'clipboardCheck','⌁':'activity','▱':'briefcase',
+    '৳':'wallet','⌕':'search','◎':'target','◫':'library','↗':'chart','＋':'plus',
+    '−':'minus','≡':'listChecks','★':'star','☆':'star'
   };
 
   const actionMap = {
@@ -14,41 +18,36 @@
     'open-latest':'bookOpen',
     'new-task':'listChecks',
     'go-exam':'clipboardCheck',
-    'open-calculator':'calculator'
+    'open-calculator':'calculator',
+    'focus-translator':'languages',
+    'save-highlight':'bookmark'
   };
 
   const pageMap = {
-    'youtube':'playSquare',
-    'jobs':'briefcase',
-    'goals':'target',
-    'syllabus':'checkCircle',
-    'revisions':'repeat',
-    'mistakes':'puzzle',
-    'calendar':'calendar',
-    'library':'bookOpen',
-    'notes':'notebook',
-    'questionbank':'library',
-    'analysis':'chart'
+    dashboard:'home',youtube:'playSquare',jobs:'briefcase',goals:'target',
+    syllabus:'checkCircle',revisions:'repeat',mistakes:'puzzle',calendar:'calendar',
+    library:'bookOpen',notes:'notebook',todos:'listChecks',exam:'clipboardCheck',
+    vocabulary:'book',analysis:'chart',questionbank:'library',currentaffairs:'newspaper',
+    newspapers:'newspaper',formulas:'sigma',aiassistant:'bot',settings:'wrench',
+    bdjobs:'briefcase',activity:'activity',studenthub:'sparkles',university:'graduation',
+    labstudio:'flask',assignments:'clipboardList',routine:'calendarClock',
+    habits:'sprout',career:'briefcase',finance:'wallet',vault:'folderLock',
+    research:'search',studyrooms:'users',classroom:'clipboardList'
   };
 
-  const toneMap = {
-    filePlus:'green',
-    bookOpen:'blue',
-    listChecks:'teal',
-    clipboardCheck:'amber',
-    playSquare:'rose',
-    briefcase:'violet',
-    target:'amber',
-    checkCircle:'green',
-    repeat:'blue',
-    puzzle:'rose',
-    calendar:'indigo',
-    notebook:'violet',
-    clock:'amber',
-    book:'blue',
-    calculator:'teal',
-    library:'blue',
-    chart:'indigo'
+  const specialMap = {
+    'quick-icon':null,
+    'stat-icon':{
+      '▤':'book','✎':'notebook','☑':'checkCircle','◷':'clock',
+      '💼':'briefcase','📝':'notebook','📅':'calendar','✉':'mail'
+    },
+    'empty-ico':null,
+    'book-cover':'bookOpen',
+    'folder-icon':'folder',
+    'mcqe-icon':'clipboardList',
+    'sr-hero-icon':'users',
+    'sr-empty-icon':'message',
+    'sr-file-icon':'paperclip'
   };
 
   const normalize = value => String(value || '')
@@ -61,12 +60,19 @@
   }
 
   function getName(el, kind) {
-    if (kind === 'stat-icon') {
-      const key = normalize(el.textContent);
-      return ({'▤':'book','✎':'notebook','☑':'checkCircle','◷':'clock','💼':'briefcase','📝':'notebook','📅':'calendar','✉':'mail'})[key] || null;
+    if (specialMap[kind] && typeof specialMap[kind] === 'string') return specialMap[kind];
+
+    const key = normalize(el.textContent);
+    if (specialMap[kind] && typeof specialMap[kind] === 'object' && specialMap[kind][key]) {
+      return specialMap[kind][key];
     }
 
     if (kind === 'book-cover') return 'bookOpen';
+    if (kind === 'mcqe-icon') return 'clipboardList';
+    if (kind === 'sr-hero-icon') return 'users';
+    if (kind === 'sr-empty-icon') return 'message';
+    if (kind === 'sr-file-icon') return 'paperclip';
+    if (kind === 'folder-icon') return 'folder';
 
     const host = el.closest('[data-action],[data-page]');
     if (host) {
@@ -76,11 +82,6 @@
       if (page && pageMap[page]) return pageMap[page];
     }
 
-    if (el.querySelector('img') || el.classList.contains('quick-icon-image')) {
-      return 'playSquare';
-    }
-
-    const key = normalize(el.textContent);
     return iconMap[key] || null;
   }
 
@@ -90,29 +91,28 @@
     if (!name) return;
 
     el.dataset.icon = name;
-    el.dataset.tone = toneMap[name] || 'green';
+    el.classList.add('icon-standardized');
     if (kind === 'quick-icon') {
       el.classList.remove('quick-icon-image');
       el.setAttribute('aria-hidden', 'true');
-    } else if (kind === 'stat-icon' || kind === 'empty-ico') {
-      el.setAttribute('aria-hidden', 'true');
-    } else if (kind === 'book-cover') {
+    } else if (kind === 'stat-icon' || kind === 'empty-ico' || kind === 'book-cover' ||
+               kind === 'nav-icon' || kind === 'folder-icon' || kind === 'mcqe-icon') {
       el.setAttribute('aria-hidden', 'true');
     }
-
     el.innerHTML = svg(name);
   }
 
   function standardizeHeroActions(root) {
-    (root.matches && root.matches('.brand-hero-actions') ? [root] : [])
-      .concat(root.querySelectorAll ? Array.from(root.querySelectorAll('.brand-hero-actions')) : [])
-      .forEach(actions => {
-        actions.querySelectorAll('button img').forEach(img => {
-          const button = img.closest('button');
-          const name = button && button.dataset.page === 'youtube' ? 'playSquare' : 'bookOpen';
-          img.replaceWith(document.createRange().createContextualFragment(svg(name, 'brand-action-icon')));
-        });
+    const boxes = [];
+    if (root.matches && root.matches('.brand-hero-actions')) boxes.push(root);
+    if (root.querySelectorAll) boxes.push(...root.querySelectorAll('.brand-hero-actions'));
+    boxes.forEach(actions => {
+      actions.querySelectorAll('button img').forEach(img => {
+        const button = img.closest('button');
+        const name = button && button.dataset.page === 'youtube' ? 'playSquare' : 'bookOpen';
+        img.replaceWith(document.createRange().createContextualFragment(svg(name, 'brand-action-icon')));
       });
+    });
   }
 
   function scan(root) {
@@ -121,38 +121,52 @@
       ['.quick-icon','quick-icon'],
       ['.stat-icon','stat-icon'],
       ['.empty-ico','empty-ico'],
-      ['.book-cover span','book-cover']
+      ['.book-cover span','book-cover'],
+      ['.folder-icon','folder-icon'],
+      ['.nav-icon:not(.icon-standardized)','nav-icon'],
+      ['.mcqe-icon','mcqe-icon'],
+      ['.sr-hero-icon','sr-hero-icon'],
+      ['.sr-empty-icon','sr-empty-icon'],
+      ['.sr-file-icon','sr-file-icon']
     ];
 
     selectors.forEach(([selector,kind]) => {
-      if (root.matches && root.matches(selector)) standardize(root, kind);
-      if (root.querySelectorAll) root.querySelectorAll(selector).forEach(el => standardize(el, kind));
+      if (root.matches && root.matches(selector)) standardize(root,kind);
+      if (root.querySelectorAll) root.querySelectorAll(selector).forEach(el => standardize(el,kind));
     });
     standardizeHeroActions(root);
   }
 
-  function standardizeSidebarCarets() {
-    document.querySelectorAll('.nav-caret').forEach(el => {
+  function standardizeSidebarCarets(root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll('.nav-caret').forEach(el => {
       if (el.querySelector('svg')) return;
       el.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6"></path></svg>';
     });
   }
 
   function init() {
-    const content = document.getElementById('content');
     scan(document);
-    standardizeSidebarCarets();
-    if (content) {
-      const observer = new MutationObserver(records => {
-        records.forEach(record => {
-          record.addedNodes.forEach(node => {
-            if (node.nodeType === Node.ELEMENT_NODE) scan(node);
-          });
+    standardizeSidebarCarets(document);
+
+    // Observe the whole application, not only #content, so icons added by Student Life,
+    // Study Rooms, MCQ Studio, readers and dynamically rendered pages share one system.
+    const observer = new MutationObserver(records => {
+      records.forEach(record => {
+        record.addedNodes.forEach(node => {
+          if (node.nodeType === Node.ELEMENT_NODE) {
+            scan(node);
+            standardizeSidebarCarets(node);
+          }
         });
       });
-      observer.observe(content, { childList:true, subtree:true });
-    }
-    window.addEventListener('ektupori:icons-refresh', () => scan(document.getElementById('content')));
+    });
+    observer.observe(document.body, { childList:true, subtree:true });
+
+    window.addEventListener('ektupori:icons-refresh', () => {
+      scan(document);
+      standardizeSidebarCarets(document);
+    });
   }
 
   if (document.readyState === 'loading') {
