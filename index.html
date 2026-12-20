@@ -577,11 +577,10 @@ function weeklyTrendSVG(){
 function clockText(sec){const h=String(Math.floor(sec/3600)).padStart(2,'0'),m=String(Math.floor((sec%3600)/60)).padStart(2,'0'),s=String(sec%60).padStart(2,'0');return `${h}:${m}:${s}`}
 function activityElapsed(){return Math.max(0,Number(activityClock.elapsedBefore||0)+(activityClock.running&&activityClock.startAt?Math.floor((Date.now()-activityClock.startAt)/1000):0))}
 function activityTimerText(){return clockText(activityElapsed())}
-function getMailSettings(){const found=allSettings.find(x=>x.id==='mailSettings');return found||{email:'',endpoint:'',token:''}}
-function getMailSettings(){const found=allSettings.find(x=>x.id==='mailSettings');return found||{email:'',endpoint:'',token:''}}function getMailSettings(){return allSettings.find(x=>x.id==='mailSettings')||{email:'leyontarekaziz@gmail.com',endpoint:'',token:''}}
-function settingsHTML(){const m=getMailSettings();return `<div class="section-head"><div><div class="section-title">Automatic Email Reminder</div><div class="section-desc">চাকরির পরীক্ষার কত দিন বাকি এবং আবেদনের শেষ তারিখ—প্রতিদিন ইমেইলে পেতে সংযোগ করো।</div></div><span class="tag ${m.endpoint&&m.token?'green':'orange'}">${m.endpoint&&m.token?'কনফিগার করা':'সেটআপ প্রয়োজন'}</span></div><div class="grid two-col"><div class="panel"><div class="panel-title" style="margin-bottom:15px">ইমেইল ও Google Apps Script সংযোগ</div><form id="mailSettingsForm"><div class="field-group"><label class="field-label">যে ইমেইলে রিমাইন্ডার যাবে</label><input class="field" type="email" id="mailRecipient" value="${esc(m.email||'leyontarekaziz@gmail.com')}" required></div><div class="field-group"><label class="field-label">Google Apps Script Web App URL</label><input class="field" type="url" id="mailEndpoint" value="${esc(m.endpoint||'')}" placeholder="https://script.google.com/macros/s/.../exec"></div><div class="field-group"><label class="field-label">Secret Token (Apps Script-এর সঙ্গে একই হতে হবে)</label><input class="field" id="mailToken" value="${esc(m.token||'')}" placeholder="নিজের secret token" autocomplete="off"></div><button class="btn btn-primary">সেটিংস সংরক্ষণ</button><button class="btn btn-soft" type="button" style="margin-left:7px" data-action="sync-jobs">এখনই Deadline Sync</button><button class="btn btn-outline" type="button" style="margin:8px 0 0" data-action="test-email">Test Email পাঠাও</button></form><div id="mailSyncStatus" class="small muted" style="margin-top:10px"></div></div><div class="panel"><div class="panel-title">কীভাবে Auto Email চালু হবে?</div><div class="helper-card" style="margin:12px 0">১. ZIP প্যাকেজের <b>Job_Reminder_Automation.gs</b> ফাইলটি Google Apps Script-এ পেস্ট করো।<br>২. স্ক্রিপ্টে API_TOKEN-এর জায়গায় নিজের Secret Token বসাও।<br>৩. Project Settings থেকে Time zone: Asia/Dhaka নির্বাচন করো।<br>৪. installDailyTrigger ফাংশন একবার Run করে Mail permission দাও।<br>৫. Deploy → New deployment → Web app → Execute as Me → Who has access: Anyone।<br>৬. Web App URL ও একই token এখানে বসিয়ে Deadline Sync করো।</div><div class="small muted">এরপর চাকরির তথ্য পরিবর্তন করলে অ্যাপ থেকে deadline sync হবে। প্রতিদিন সকাল ৮টার দিকে Google Apps Script ইমেইল পাঠাবে—অ্যাপ বন্ধ থাকলেও। Google-এর দৈনিক ইমেইল quota প্রযোজ্য।</div></div></div>`}
+function getMailSettings(){return allSettings.find(x=>x.id==='mailSettings')||{id:'mailSettings',email:'',endpoint:'',token:''}}
+function settingsHTML(){const m=getMailSettings();return `<div class="section-head"><div><div class="section-title">Automatic Email Reminder</div><div class="section-desc">চাকরির পরীক্ষার কত দিন বাকি এবং আবেদনের শেষ তারিখ—প্রতিদিন ইমেইলে পেতে সংযোগ করো।</div></div><span class="tag ${m.endpoint&&m.token?'green':'orange'}">${m.endpoint&&m.token?'কনফিগার করা':'সেটআপ প্রয়োজন'}</span></div><div class="grid two-col"><div class="panel"><div class="panel-title" style="margin-bottom:15px">ইমেইল ও Google Apps Script সংযোগ</div><form id="mailSettingsForm"><div class="field-group"><label class="field-label">যে ইমেইলে রিমাইন্ডার যাবে</label><input class="field" type="email" id="mailRecipient" value="${esc(m.email||'')}" required></div><div class="field-group"><label class="field-label">Google Apps Script Web App URL</label><input class="field" type="url" id="mailEndpoint" value="${esc(m.endpoint||'')}" placeholder="https://script.google.com/macros/s/.../exec"></div><div class="field-group"><label class="field-label">Secret Token (Apps Script-এর সঙ্গে একই হতে হবে)</label><input class="field" id="mailToken" value="${esc(m.token||'')}" placeholder="নিজের Secret Token লিখো" autocomplete="off"></div><button class="btn btn-primary">সেটিংস সংরক্ষণ</button><button class="btn btn-soft" type="button" style="margin-left:7px" data-action="sync-jobs">এখনই Deadline Sync</button><button class="btn btn-outline" type="button" style="margin:8px 0 0" data-action="test-email">Test Email পাঠাও</button></form><div id="mailSyncStatus" class="small muted" style="margin-top:10px"></div></div><div class="panel"><div class="panel-title">কীভাবে Auto Email চালু হবে?</div><div class="helper-card" style="margin:12px 0">১. ZIP প্যাকেজের <b>Job_Reminder_Automation.gs</b> ফাইলটি Google Apps Script-এ পেস্ট করো।<br>২. স্ক্রিপ্টে API_TOKEN-এর জায়গায় নিজের Secret Token বসাও।<br>৩. Project Settings থেকে Time zone: Asia/Dhaka নির্বাচন করো।<br>৪. installDailyTrigger ফাংশন একবার Run করে Mail permission দাও।<br>৫. Deploy → New deployment → Web app → Execute as Me → Who has access: Anyone।<br>৬. Web App URL ও একই token এখানে বসিয়ে Deadline Sync করো।</div><div class="small muted">এরপর চাকরির তথ্য পরিবর্তন করলে অ্যাপ থেকে deadline sync হবে। প্রতিদিন সকাল ৮টার দিকে Google Apps Script ইমেইল পাঠাবে—অ্যাপ বন্ধ থাকলেও। Google-এর দৈনিক ইমেইল quota প্রযোজ্য।</div></div></div>`}
 async function saveMailSettings(){const setting={id:'mailSettings',email:document.getElementById('mailRecipient').value.trim(),endpoint:document.getElementById('mailEndpoint').value.trim(),token:document.getElementById('mailToken').value.trim()};await put('settings',setting);await refreshData();toast('Email settings সংরক্ষণ হয়েছে');if(setting.endpoint&&setting.token)await syncJobsToReminderService(false)}
-async function syncJobsToReminderService(show=true,actionName='sync'){await refreshData();const m=getMailSettings();if(!m.endpoint||!m.token){if(show)toast('আগে Email Reminder Setup-এ URL ও Token বসাও।');return false}try{await fetch(m.endpoint,{method:'POST',mode:'no-cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:actionName,token:m.token,email:m.email||'leyontarekaziz@gmail.com',jobs:allJobs})});if(show)toast(actionName==='test'?'Test email request পাঠানো হয়েছে। Inbox/Spam folder যাচাই করো।':'Deadline sync request পাঠানো হয়েছে। Apps Script deployment ও token ঠিক আছে কি না নিশ্চিত করো।');return true}catch(e){console.error(e);if(show)toast('Request পাঠানো যায়নি। URL ও internet connection যাচাই করো।');return false}}
+async function syncJobsToReminderService(show=true,actionName='sync'){await refreshData();const m=getMailSettings();if(!m.email){if(show)toast('আগে Email Reminder Setup-এ নিজের Email Address দাও।');return false}if(!m.endpoint||!m.token){if(show)toast('আগে Email Reminder Setup-এ URL ও Token বসাও।');return false}try{const endpoint=new URL(m.endpoint);if(endpoint.protocol!=='https:')throw new Error('Reminder endpoint অবশ্যই HTTPS হতে হবে।');await fetch(endpoint.href,{method:'POST',mode:'no-cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:actionName,token:m.token,email:m.email,jobs:allJobs})});if(show)toast(actionName==='test'?'Test email request পাঠানো হয়েছে। Inbox/Spam folder যাচাই করো।':'Deadline sync request পাঠানো হয়েছে। Apps Script deployment ও token ঠিক আছে কি না নিশ্চিত করো।');return true}catch(e){console.error(e);if(show)toast('Request পাঠানো যায়নি। URL ও internet connection যাচাই করো।');return false}}
 async function updatePageProgress(){if(!selectedBook)return;const current=Math.max(0,Number(document.getElementById('bookCurrentPage').value||0)),total=Math.max(0,Number(document.getElementById('bookTotalPages').value||0));if(total&&current>total){toast('বর্তমান পৃষ্ঠা মোট পৃষ্ঠার চেয়ে বেশি হতে পারে না।');return}const hadProgress=selectedBook.currentPage!==undefined&&selectedBook.currentPage!==null,old=Number(selectedBook.currentPage||0),book={...selectedBook,currentPage:current,pageCount:total||selectedBook.pageCount||0,lastProgressAt:Date.now(),status:current?'পড়ছি':selectedBook.status};await put('books',book);selectedBook=book;const pagesRead=Math.max(0,current-old);if(hadProgress&&pagesRead>0)await put('pageLogs',{id:id(),bookId:book.id,day:localDayKey(),date:Date.now(),fromPage:old,toPage:current,pagesRead});await refreshData();renderReaderProgress();if(currentPage==='library')await renderPage();toast('বইয়ের পৃষ্ঠা অগ্রগতি সংরক্ষণ হয়েছে')}
 function renderReaderProgress(){if(!selectedBook)return;const cur=Number(selectedBook.currentPage||0),total=Number(selectedBook.pageCount||0),pct=total?Math.min(100,Math.round(cur/total*100)):0;const text=document.getElementById('readerProgressText');if(text)text.textContent=`${cur}${total?` / ${total} পৃষ্ঠা · ${pct}% সম্পন্ন`:' পৃষ্ঠা পড়া হয়েছে'}`}
 async function toggleActivityTimer(){if(activityClock.running){activityClock.elapsedBefore=activityElapsed();activityClock.running=false;activityClock.startAt=null;clearInterval(activityClock.interval);activityClock.interval=null;localStorage.setItem('bcsActivityClock',JSON.stringify(activityClock));updateActivityTimerUI();return}const labels=[...document.querySelectorAll('.activity-label')].map(x=>x.value.trim()).filter(Boolean);if(!activityClock.activityName)activityClock.activityName=labels[0]|| (selectedBook?`PDF পড়া: ${selectedBook.name}`:'সাধারণ পড়াশোনা');if(labels[0])activityClock.activityName=labels[0];const kindEl=document.getElementById('activityKind');if(kindEl)activityClock.kind=kindEl.value;if(!activityClock.kind)activityClock.kind='Study';if(!activityClock.firstStartedAt)activityClock.firstStartedAt=Date.now();if(!activityClock.bookId&&selectedBook)activityClock.bookId=selectedBook.id;activityClock.startAt=Date.now();activityClock.running=true;localStorage.setItem('bcsActivityClock',JSON.stringify(activityClock));clearInterval(activityClock.interval);activityClock.interval=setInterval(updateActivityTimerUI,1000);updateActivityTimerUI()}
@@ -846,10 +845,107 @@ function calcKey(key,targetId){const el=document.getElementById(targetId||'reade
 function evaluateCalc(inputId,modeId,resultId){const input=document.getElementById(inputId),mode=document.getElementById(modeId),result=document.getElementById(resultId);if(!input||!result)return;try{result.textContent='= '+calculateScientific(input.value,mode?.value||'DEG');result.style.color='#168d77'}catch(e){result.textContent='ত্রুটি: '+e.message;result.style.color='#d85b67'}}
 async function saveReaderHighlight(){const text=document.getElementById('translatorText')?.value.trim();if(!text||!selectedBook){toast('আগে লেখা Paste করো।');return}const pageNumber=Math.max(0,Number(document.getElementById('readerNotePage')?.value||document.getElementById('bookCurrentPage')?.value||0));await put('notes',{id:id(),title:'গুরুত্বপূর্ণ লেখা / Translation',text,bookId:selectedBook.id,pageNumber:pageNumber||null,createdAt:Date.now(),updatedAt:Date.now()});await refreshData();await renderReaderNotes();toast('গুরুত্বপূর্ণ লেখা ও পৃষ্ঠা PDF নোটে সংরক্ষণ হয়েছে')}
 
-async function exportBackup(){try{await refreshData();const data={app:'Ektu Pori Student Desk',version:6,exportedAt:new Date().toISOString(),stores:{}};for(const s of STORES){data.stores[s]=await getAll(s);if(s==='books'){for(const b of data.stores[s]){b.blobData=await blobToDataURL(b.blob);delete b.blob}}}const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BCS-Study-Desk-Backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);toast('Backup ফাইল ডাউনলোড হয়েছে')}catch(e){console.error(e);toast('Backup তৈরি হয়নি: '+e.message)}}
-function blobToDataURL(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(blob)})}
-function dataURLToBlob(url){const [meta,data]=url.split(',');const mime=(meta.match(/:(.*?);/)||[])[1]||'application/pdf';const bin=atob(data);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:mime})}
-async function restoreBackup(file){try{const data=JSON.parse(await file.text());if(!data.stores)throw new Error('Backup ফাইলটি সঠিক নয়');for(const s of STORES){const old=await getAll(s);for(const x of old)await del(s,x.id);for(const item of (data.stores[s]||[])){if(s==='books'){item.blob=dataURLToBlob(item.blobData);delete item.blobData}await put(s,item)}}toast('Backup Restore সম্পন্ন হয়েছে');restoreActivityClock();await renderPage()}catch(e){toast('Restore করা যায়নি: '+e.message)}}
+async function exportBackup(){
+ try{
+  await refreshData();
+  const data={app:'Ektu Pori Student Desk',version:6,backupFormatVersion:2,exportedAt:new Date().toISOString(),stores:{},recordCounts:{},secretsOmitted:['settings.mailSettings.token']};
+  for(const storeName of STORES){
+   const rows=await getAll(storeName);
+   data.stores[storeName]=rows.map(row=>({...row}));
+   if(storeName==='books'){
+    for(const book of data.stores[storeName]){
+     if(book.blob instanceof Blob)book.blobData=await blobToDataURL(book.blob);
+     else if(typeof book.blobData!=='string')book.blobData=null;
+     delete book.blob;
+    }
+   }
+   if(storeName==='settings'){
+    data.stores[storeName]=data.stores[storeName].map(row=>row.id==='mailSettings'?{...row,token:''}:row);
+   }
+   data.recordCounts[storeName]=data.stores[storeName].length;
+  }
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Ektu-Pori-Backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast('Backup তৈরি হয়েছে। নিরাপত্তার জন্য Email Reminder Secret Token অন্তর্ভুক্ত করা হয়নি।');
+ }catch(e){console.error(e);toast('Backup তৈরি হয়নি: '+e.message)}
+}
+function blobToDataURL(blob){
+ return new Promise((resolve,reject)=>{
+  if(!(blob instanceof Blob)){reject(new Error('PDF file data পাওয়া যায়নি।'));return}
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(reader.error||new Error('PDF পড়া যায়নি।'));
+  reader.readAsDataURL(blob);
+ });
+}
+function dataURLToBlob(value){
+ if(typeof value!=='string'||!/^data:[^;,]+;base64,[A-Za-z0-9+/=\r\n]+$/.test(value))throw new Error('Backup-এ একটি PDF ফাইলের data অসম্পূর্ণ বা নষ্ট।');
+ const comma=value.indexOf(','),meta=value.slice(0,comma),encoded=value.slice(comma+1).replace(/\s/g,'');
+ const mime=(meta.match(/^data:([^;]+)/)||[])[1]||'application/pdf';
+ const binary=atob(encoded),bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ return new Blob([bytes],{type:mime});
+}
+function validateAndPrepareBackup(data){
+ if(!data||typeof data!=='object'||!data.stores||typeof data.stores!=='object'||Array.isArray(data.stores))throw new Error('এটি Ektu Pori Backup ফাইল নয়।');
+ if(data.app&& !/Ektu Pori/i.test(String(data.app)))throw new Error('এই Backup অন্য কোনো অ্যাপের।');
+ if(data.version&&Number(data.version)>6)throw new Error('এই Backup নতুন অ্যাপ সংস্করণের। আগে অ্যাপ আপডেট করো।');
+ if(!Object.keys(data.stores).some(name=>STORES.includes(name)))throw new Error('Backup-এ পরিচিত কোনো data store পাওয়া যায়নি।');
+ const prepared={},counts={};
+ for(const storeName of STORES){
+  const source=data.stores[storeName]===undefined?[]:data.stores[storeName];
+  if(!Array.isArray(source))throw new Error(storeName+' data format সঠিক নয়।');
+  const seen=new Set(),rows=[];
+  for(const original of source){
+   if(!original||typeof original!=='object'||Array.isArray(original)||original.id===undefined||original.id===null||String(original.id).trim()==='')throw new Error(storeName+'-এর একটি record-এর ID নেই।');
+   const record={...original},key=String(record.id);
+   if(seen.has(key))throw new Error(storeName+'-এ duplicate record ID পাওয়া গেছে।');
+   seen.add(key);
+   if(storeName==='books'){
+    if(typeof record.blobData==='string')record.blob=dataURLToBlob(record.blobData);
+    else if(!(record.blob instanceof Blob)&&Number(record.size||0)>0)throw new Error('একটি PDF-এর file data Backup-এ নেই। নতুন Backup তৈরি করে আবার চেষ্টা করো।');
+    delete record.blobData;
+   }
+   rows.push(record);
+  }
+  prepared[storeName]=rows;counts[storeName]=rows.length;
+ }
+ return {prepared,counts};
+}
+function restoreStoresAtomically(prepared){
+ return new Promise((resolve,reject)=>{
+  let settled=false;
+  const txRestore=db.transaction(STORES,'readwrite');
+  const fail=error=>{if(!settled){settled=true;reject(error||new Error('Restore transaction ব্যর্থ হয়েছে।'))}};
+  txRestore.oncomplete=()=>{if(!settled){settled=true;resolve()}};
+  txRestore.onerror=()=>fail(txRestore.error);
+  txRestore.onabort=()=>fail(txRestore.error||new Error('Restore বাতিল হয়েছে; আগের data অক্ষত আছে।'));
+  for(const storeName of STORES){
+   const store=txRestore.objectStore(storeName);
+   store.clear();
+   for(const row of prepared[storeName])store.put(row);
+  }
+ });
+}
+async function restoreBackup(file){
+ try{
+  if(!file)throw new Error('Backup file নির্বাচন করো।');
+  if(file.size>512*1024*1024)throw new Error('Backup 512 MB-এর বেশি। বড় Backup ভাগ করে নিতে হবে।');
+  const data=JSON.parse(await file.text());
+  const {prepared,counts}=validateAndPrepareBackup(data);
+  const total=Object.values(counts).reduce((sum,n)=>sum+n,0);
+  if(!confirm('এই Backup restore করলে এই ডিভাইসের বর্তমান Ektu Pori data সম্পূর্ণভাবে replace হবে। Restore-এর আগে বর্তমান data-র আলাদা Backup আছে কি না নিশ্চিত করো।\n\n'+total+'টি record restore হবে। এগিয়ে যাবে?'))return;
+  await restoreStoresAtomically(prepared);
+  await refreshData();
+  restoreActivityClock();
+  await renderPage();
+  const omitted=Array.isArray(data.secretsOmitted)&&data.secretsOmitted.length;
+  toast('Backup Restore সম্পন্ন হয়েছে।'+(omitted?' Email Reminder Secret Token আবার দিতে হবে।':''));
+ }catch(e){console.error(e);toast('Restore করা যায়নি: '+(e.message||'অজানা সমস্যা'))}
+}
 function downloadTemplate(){const csv='question,option_a,option_b,option_c,option_d,answer,explanation,subject,topic,year,source\n"বাংলাদেশের জাতীয় ফুল কোনটি?","শাপলা","গোলাপ","জবা","বেলি","A","শাপলা বাংলাদেশের জাতীয় ফুল।","বাংলাদেশ বিষয়াবলি","জাতীয় প্রতীক","৪৫তম BCS","BCS Preliminary"\n';const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BCS-MCQ-Template.csv';a.click();URL.revokeObjectURL(a.href)}
 async function action(action,el){const idv=el.dataset.id;switch(action){
 case'yt-add-class':ytAddClassModal();break;
