@@ -24,3 +24,26 @@
 @media(max-width:1050px){.sx-span-8,.sx-span-7,.sx-span-5{grid-column:span 12}.sx-span-4,.sx-span-3{grid-column:span 6}}
 @media(max-width:680px){.sx-hero{padding:18px}.sx-hero h2{font-size:20px}.sx-hero-mark{width:48px;height:48px;font-size:22px}.sx-span-6,.sx-span-4,.sx-span-3{grid-column:span 12}.sx-form-grid{grid-template-columns:1fr}.sx-full{grid-column:auto}.sx-cover-preview{min-height:500px}.sx-rule-row{grid-template-columns:1fr 1fr 1fr 30px}}
 @media print{.sx-print-only{display:block!important}}
+
+/* Standard Ektu Pori icon family */
+.sx-app-icon { width:20px; height:20px; display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.sx-linkicon { width:42px; height:42px; border-radius:13px; background:linear-gradient(145deg,#f0f8f2,#e5f2e9); color:#177c58; border:1px solid #deebe1; box-shadow:inset 0 1px 0 rgba(255,255,255,.8); }
+.sx-hero-mark { background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.07)); border:1px solid rgba(255,255,255,.14); color:#ffe1a0; }
+.sx-hero-mark .sx-app-icon { width:30px; height:30px; }
+.sx-linkcard { transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease; }
+.sx-linkcard:hover { box-shadow:0 9px 20px rgba(22,94,64,.08); }
+.sx-card { box-shadow:0 10px 27px rgba(20,65,48,.055); }
+:root[data-theme="dark"] .sx-card { background:#18291f; border-color:#30483a; color:#e5efe8; box-shadow:0 10px 25px rgba(0,0,0,.15); }
+:root[data-theme="dark"] .sx-card h3,:root[data-theme="dark"] .sx-stat { color:#e5f2e9; }
+:root[data-theme="dark"] .sx-muted,:root[data-theme="dark"] .sx-linkcard small { color:#9db2a4; }
+:root[data-theme="dark"] .sx-linkcard { background:#1b2c23; border-color:#344b3c; color:#e3efe6; }
+:root[data-theme="dark"] .sx-linkicon { background:linear-gradient(145deg,#203c30,#1a3227); border-color:#385744; color:#a6dfbd; }
+:root[data-theme="dark"] .sx-chip { background:#203d30; color:#9ed9b6; }
+:root[data-theme="dark"] .sx-field input,:root[data-theme="dark"] .sx-field select,:root[data-theme="dark"] .sx-field textarea,:root[data-theme="dark"] .sx-input { background:#101e17; border-color:#3a5042; color:#e2eee5; }
+:root[data-theme="dark"] .sx-table-wrap { border-color:#354b3c; }
+:root[data-theme="dark"] .sx-table th { background:#203328; color:#a9bcae; }
+:root[data-theme="dark"] .sx-table td { border-color:#2d4034; }
+:root[data-theme="dark"] .sx-cover-preview { background:#f9fcfa; color:#1d342b; }
+:root[data-theme="dark"] .sx-empty { background:#1b2c23; border-color:#3b5243; color:#a0b5a7; }
+:root[data-theme="dark"] .sx-due { background:#382e21; border-left-color:#d49d48; color:#eee0c6; }
+@media(max-width:680px){.sx-linkicon{width:38px;height:38px;border-radius:11px}.sx-app-icon{width:18px;height:18px}}
