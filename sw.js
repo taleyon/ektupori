@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ektupori-bcs-shell-v26';
+const CACHE_NAME = 'ektupori-bcs-shell-v27';
 const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
@@ -22,6 +22,13 @@ const APP_SHELL = [
   './world.js',
   './topics.js',
   './topics.css',
+  './exams.css',
+  './syllabus.js',
+  './exams.js',
+  './writers.js',
+  './exams/index.json',
+  './world/writers.json',
+  './world/bcs-syllabus.json',
   './world/topics.json',
   './world/bd-map.json',
   './bangla.js',

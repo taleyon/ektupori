@@ -119,6 +119,15 @@ check(guide.topics.length >= 33 && guide.topics.every((t) => t.t.every(Boolean) 
 check(guide.topics.flatMap((t) => t.b).filter((b) => b.m === 'rivers').every((b) => b.p.every((id) => bdMap.r[id])), 'Every river in the guide is on the map');
 check(bdMap.dist.length === 64 && bdMap.dist.reduce((a, d) => a + d.s, 0) === 300 && bdMap.dist.reduce((a, d) => a + d.u.length, 0) === 495, '64 districts, 495 upazilas and 300 seats are present');
 check(bdMap.dist.every((d) => d.u.every((u) => unions[`${u[1]}/${d.id}`]?.length === u[2])), 'Union lists match every upazila');
+const exams = JSON.parse(read('exams/index.json'));
+const papers = exams.x.map((x) => [x, JSON.parse(read(`exams/${x.id}.json`))]);
+check(papers.every(([x, rows]) => x.n.every(Boolean) && rows.length === x.c && rows.filter((r) => r[5]).length === x.e), 'Exam directory counts match the papers');
+const badRows = papers.flatMap(([x, rows]) => rows.map((r, i) => [x.id, i, r])).filter(([, , r]) => !r[0] || r[1].length < 3 || r[1].some((o) => !o) || !r[1][r[2]] || !exams.s[r[3]] || (r[4] === 2) !== Array.isArray(r[6]));
+check(badRows.length === 0, `Every exam question has options, an answer and a subject (bad: ${badRows.slice(0, 5).map((b) => b.slice(0, 2).join(':')).join(', ') || 'none'})`);
+check(Array.from({ length: 41 }, (_, i) => i + 10).every((n) => exams.x.some((x) => x.id === `bcs-${n}`)), 'Every BCS from the 10th to the 50th is in the directory');
+const writers = JSON.parse(read('world/writers.json')), bcs = JSON.parse(read('world/bcs-syllabus.json'));
+check(writers.length >= 50 && writers.every((w) => w.w.length && w.k.length && [w.n, w.l, w.g, ...w.f, ...w.w, ...w.k].every((r) => pairs([r]))), 'Every writer profile has both languages');
+check(bcs.p.reduce((a, s) => a + s.m, 0) === 200 && bcs.w.every((w) => w.m === w.r.reduce((a, r) => a + r[2], 0)), 'Syllabus marks add up');
 const missingWorld = [...countries.map((c) => `world/flags/${c.c}.svg`), ...straits.map((s) => `world/straits/${s.id}.json`)].filter((file) => !existsSync(path.join(root, file)));
 check(missingWorld.length === 0, `Every flag and strait map exists (missing: ${missingWorld.join(', ') || 'none'})`);
 check(/startsWith\('\/api\/'\)\) return/.test(serviceWorker), 'Private chat data is never cached by the service worker');
