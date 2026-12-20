@@ -551,3 +551,90 @@
  .storage-health-details { flex-direction:column; gap:4px; }
 }
 @media(max-width:420px) { .top-search-btn span { display:none; } .top-search-btn { width:36px; justify-content:center; padding:0; } }
+
+
+/* Weekly Study Plan */
+.study-planner-panel { padding:22px; margin-top:18px!important; border:1px solid #dce9df; border-radius:20px; background:linear-gradient(145deg,#fff,#f6fbf7); }
+.study-planner-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.study-planner-head .panel-title { margin-top:4px; font-size:16px; }
+.study-plan-summary { display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:61px; min-height:53px; border:1px solid #d7eadc; border-radius:13px; background:#edf7f0; color:#277851; }
+.study-plan-summary strong { font-size:18px; font-weight:950; line-height:1.1; }
+.study-plan-summary small { font-size:8px; color:#789181; }
+.study-plan-overview { display:flex; flex-wrap:wrap; gap:8px; margin:15px 0 13px; }
+.study-plan-overview span { padding:6px 9px; border:1px solid #e2ebe4; border-radius:8px; background:#f7faf7; color:#73877a; font-size:9px; font-weight:800; }
+.study-plan-week-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; }
+.study-plan-day { min-width:0; min-height:145px; padding:9px; border:1px solid #e5ece6; border-radius:12px; background:#fbfdfb; }
+.study-plan-day-head { display:flex; justify-content:space-between; align-items:center; gap:5px; padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid #e8eee9; }
+.study-plan-day-head strong { color:#2d6046; font-size:10px; }
+.study-plan-day-head span { color:#8a9a8f; font-size:8px; }
+.study-plan-empty { display:grid; min-height:78px; place-items:center; color:#a1afa5; font-size:9px; text-align:center; }
+.study-plan-item { padding:8px; margin:6px 0; border:1px solid #e2ece4; border-radius:10px; background:#fff; }
+.study-plan-item.is-done { background:#eff8f1; border-color:#cce5d3; opacity:.78; }
+.study-plan-item.is-done .study-plan-item-top strong { text-decoration:line-through; }
+.study-plan-item-top { display:flex; align-items:flex-start; justify-content:space-between; gap:4px; }
+.study-plan-item-top strong { color:#29553d; font-size:9px; line-height:1.35; overflow-wrap:anywhere; }
+.study-plan-item-top span { flex:0 0 auto; color:#7b9182; font-size:8px; font-weight:800; }
+.study-plan-topic { margin-top:4px; color:#7f8e84; font-size:8px; line-height:1.35; overflow-wrap:anywhere; }
+.study-plan-targets { display:flex; flex-wrap:wrap; gap:4px; margin-top:6px; }
+.study-plan-targets span { padding:3px 5px; border-radius:5px; background:#f0f6f1; color:#6b8574; font-size:7px; font-weight:800; }
+.study-plan-note { margin-top:6px; color:#87988d; font-size:8px; line-height:1.35; overflow-wrap:anywhere; }
+.study-plan-item-actions { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+.study-plan-item-actions button { padding:4px 6px; border:1px solid #dce9df; border-radius:6px; background:#f7faf7; color:#4d785c; font-size:7px; font-weight:800; }
+.study-plan-item-actions button:hover { border-color:#8bb99b; background:#edf7f0; }
+.study-plan-add { margin-top:14px; border:1px dashed #cfe0d3; border-radius:12px; background:#f9fcf9; }
+.study-plan-add summary { display:flex; align-items:center; gap:8px; padding:11px 13px; color:#276446; cursor:pointer; font-size:10px; font-weight:850; list-style:none; }
+.study-plan-add summary::-webkit-details-marker { display:none; }
+.study-plan-add-icon { display:grid; place-items:center; width:26px; height:26px; border-radius:8px; background:#e8f4eb; color:#287b52; }
+.study-plan-add-icon svg { width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.study-plan-add form { padding:0 13px 14px; }
+.study-plan-form-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 10px; }
+.study-plan-form-wide { grid-column:1/-1; }
+.study-plan-save { display:inline-flex; align-items:center; gap:6px; min-height:39px; margin-top:5px; }
+.study-plan-save svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.8; }
+
+/* Topic-wise performance in exam analysis */
+.topic-performance-panel { padding:21px 23px; margin:0 0 17px!important; border:1px solid #e2ebe4; border-radius:17px; background:linear-gradient(145deg,#fff,#f9fcfa); }
+.topic-performance-panel .panel-head { align-items:flex-end; }
+.topic-performance-panel .panel-title { margin-top:4px; font-size:15px; }
+.topic-performance-panel .analysis-subject-row { max-width:100%; }
+.topic-performance-panel .analysis-subject-track span { transition:width .35s ease; }
+
+/* Dark mode */
+:root[data-theme="dark"] .study-planner-panel { background:linear-gradient(145deg,#192a21,#17271f); border-color:#344b3b; }
+:root[data-theme="dark"] .study-plan-summary { background:#203d30; border-color:#3b5c46; color:#a8dfbc; }
+:root[data-theme="dark"] .study-plan-summary small { color:#a1b9a8; }
+:root[data-theme="dark"] .study-plan-overview span { background:#203127; border-color:#354b3a; color:#a3b8a8; }
+:root[data-theme="dark"] .study-plan-day { background:#1b2b22; border-color:#354a3a; }
+:root[data-theme="dark"] .study-plan-day-head { border-color:#354a3a; }
+:root[data-theme="dark"] .study-plan-day-head strong { color:#bfdec9; }
+:root[data-theme="dark"] .study-plan-day-head span,:root[data-theme="dark"] .study-plan-empty { color:#9cafa4; }
+:root[data-theme="dark"] .study-plan-item { background:#22352a; border-color:#3c5544; }
+:root[data-theme="dark"] .study-plan-item.is-done { background:#1e3d2c; border-color:#3a6748; }
+:root[data-theme="dark"] .study-plan-item-top strong { color:#d4e9da; }
+:root[data-theme="dark"] .study-plan-topic,:root[data-theme="dark"] .study-plan-note { color:#a4b9aa; }
+:root[data-theme="dark"] .study-plan-targets span { background:#2a4434; color:#b1cbb9; }
+:root[data-theme="dark"] .study-plan-item-actions button { background:#293e30; border-color:#405845; color:#bddcc8; }
+:root[data-theme="dark"] .study-plan-add { background:#1a2b21; border-color:#405c48; }
+:root[data-theme="dark"] .study-plan-add summary { color:#a8dabc; }
+:root[data-theme="dark"] .study-plan-add-icon { background:#264433; color:#a8dfbc; }
+:root[data-theme="dark"] .topic-performance-panel { background:linear-gradient(145deg,#192a21,#17271f); border-color:#354b3c; }
+
+/* Responsive weekly planner */
+@media(max-width:1050px) {
+ .study-plan-week-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media(max-width:760px) {
+ .study-planner-panel { padding:16px 12px; }
+ .study-plan-week-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+ .study-plan-day { min-height:125px; padding:8px; }
+ .study-plan-form-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .study-plan-form-wide { grid-column:1/-1; }
+ .topic-performance-panel { padding:16px 14px; }
+}
+@media(max-width:420px) {
+ .study-plan-overview span { font-size:8px; }
+ .study-plan-week-grid { grid-template-columns:1fr; }
+ .study-plan-day { min-height:0; }
+ .study-plan-empty { min-height:45px; }
+ .study-planner-head .panel-title { font-size:14px; }
+}
