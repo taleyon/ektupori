@@ -11,6 +11,13 @@ Run this checklist on a Cloudflare Preview deployment before promoting changes t
 - [ ] Confirm the Email Reminder Secret Token is omitted from exported JSON and can be re-entered after restore.
 - [ ] Test in a second browser profile to confirm data remains device/browser-local.
 
+## Search and storage
+
+- [ ] Press Ctrl+K / Cmd+K and search for a PDF title, note, MCQ, vocabulary word and Student Life record.
+- [ ] Open a search result and confirm it navigates to the correct module.
+- [ ] Check storage usage estimate and persistent-storage status in Settings.
+- [ ] Try the persistent-storage request; confirm the UI reports browser approval or refusal honestly.
+
 ## Reading and exams
 
 - [ ] Add and open a PDF; verify page navigation, notes, highlights/bookmarks and page progress.
