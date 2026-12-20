@@ -56,6 +56,7 @@
   stroke-linejoin:round;
   transition:transform .18s ease;
 }
+.nav-group.is-open .nav-caret { transform:none; }
 .nav-group.is-open .nav-caret svg { transform:rotate(180deg); }
 
 :root[data-theme="dark"] .quick-icon {
