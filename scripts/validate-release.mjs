@@ -94,6 +94,9 @@ check((html.match(/function getMailSettings\(\)/g) || []).length === 1, 'Mail se
 
 check(html.includes('function buildGlobalSearchIndex()') && html.includes('openGlobalSearch()'), 'Universal Search is wired into the study workspace');
 check(html.includes('function studyPlannerHTML()') && html.includes('if(e.target.id===\'studyPlanForm\')'), 'Weekly Study Plan form and save handler are present');
+check(html.includes('studyPlanWeekOffset') && html.includes('case\'study-plan-week-prev\'') && html.includes('case\'study-plan-week-next\''), 'Weekly Study Plan can navigate previous and next weeks');
+check(html.includes('min=\"\'+startKey+\'\" max=\"\'+endKey+\'\"'), 'Study Plan date is constrained to the visible week');
+check(html.includes('case\'study-plan-toggle\'') && html.includes('case\'study-plan-delete\''), 'Weekly Study Plan completion and delete actions are wired');
 check(html.includes('function topicBreakdownHTML(') && html.includes('const topic=String(q.topic||\'\').trim()'), 'Topic analytics only uses explicit question topic tags');
 check(html.includes('async function renderStorageHealth()') && html.includes('request-storage-persist'), 'Browser storage health and persistence controls are present');
 check(html.includes('const PAGE_STORE_MAP=') && html.includes('await refreshPageData(currentPage)'), 'Core navigation loads page-specific IndexedDB stores');
