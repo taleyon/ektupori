@@ -22,6 +22,7 @@ const preferences = read('preferences.js');
 const workspace = read('workspace.js');
 const reader = read('reader.js');
 const world = read('world.js');
+const bangla = read('bangla.js');
 const interfaceText = read('i18n.js');
 const styles = [
   'preferences.css',
@@ -32,7 +33,8 @@ const styles = [
   'mcq-library.css',
   'ui-icons.css',
   'theme.css',
-  'world.css'
+  'world.css',
+  'bangla.css'
 ];
 
 function parseJavaScript(source, label) {
@@ -49,6 +51,7 @@ parseJavaScript(preferences, 'preferences.js');
 parseJavaScript(workspace, 'workspace.js');
 parseJavaScript(reader, 'reader.js');
 parseJavaScript(world, 'world.js');
+parseJavaScript(bangla, 'bangla.js');
 parseJavaScript(interfaceText, 'i18n.js');
 parseJavaScript(serviceWorker, 'sw.js');
 
@@ -104,6 +107,10 @@ check(reader.includes('window.ektuReader='), 'PDF reader is available');
 const countries = JSON.parse(read('world/countries.json'));
 const straits = JSON.parse(read('world/straits.json'));
 check(countries.filter((c) => !c.u).length === 193 && countries.every((c) => c.b && c.e && c.cb && c.ce && c.mb && c.me), 'All 193 UN members have names, capitals and currencies in both languages');
+const history = JSON.parse(read('world/bangla.json')), historyMaps = JSON.parse(read('world/bangla-maps.json'));
+const pairs = (rows, from = 0) => rows.every((r) => r.slice(from).every((v, i, a) => i % 2 || Boolean(v) === Boolean(a[i + 1])));
+check([history.ancient, history.medieval, history.war, history.gov, history.speeches, ...history.struggle.map((s) => s.e), ...history.people.map((p) => p.e)].every((rows) => pairs(rows)) && pairs(history.sectors, 1), 'Every history entry has both languages');
+check(history.heroes.length === 7 && history.sectors.length === 11 && Object.keys(historyMaps.s).length === 10, 'Seven Bir Sreshtho and eleven sectors are present');
 const missingWorld = [...countries.map((c) => `world/flags/${c.c}.svg`), ...straits.map((s) => `world/straits/${s.id}.json`)].filter((file) => !existsSync(path.join(root, file)));
 check(missingWorld.length === 0, `Every flag and strait map exists (missing: ${missingWorld.join(', ') || 'none'})`);
 check(/startsWith\('\/api\/'\)\) return/.test(serviceWorker), 'Private chat data is never cached by the service worker');

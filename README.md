@@ -51,6 +51,10 @@ Run it locally with `npx wrangler dev`.
 
 `world.js` draws the page from `world/*.json` (Natural Earth maps, 197 countries, 38 straits and canals, UN and other facts). Nobel laureates come live from nobelprize.org through `/api/nobel`. Everything else is fixed text: edit the JSON, and update `checked` in `world/facts.json`, when an office-holder or member count changes.
 
+## History of Bangla
+
+`bangla.js` draws the page from `world/bangla.json` (text in both languages) and `world/bangla-maps.json` (war sectors and ancient janapadas). Sector shapes are grouped from upazila boundaries in `bangladesh-geojson`, © OpenStreetMap contributors, under the ODbL; they are approximate.
+
 ## Interface code
 
 - `theme.css` holds the visual system and loads last. `workspace.js` draws the dashboard, subjects, PDF shelf, classes, timer, calendar and study mode. `reader.js` is the PDF reader.

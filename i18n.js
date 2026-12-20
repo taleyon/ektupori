@@ -40,6 +40,7 @@ GPA হিসাব => GPA planner
 খরচের হিসাব => Expenses
 ডকুমেন্ট => Documents
 স্টাডি রুম => Study rooms
+বাংলার ইতিহাস => History of Bangla
 বিশ্ব পরিচয় => The world
 চাকরি => Jobs
 চাকরির আবেদন => Job applications
