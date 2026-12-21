@@ -119,6 +119,7 @@ PDF-এ লেখা নির্বাচন করো, অথবা এখা�
 অনুবাদের লেখা => Text to translate
 গণিত ও মানসিক দক্ষতা => Maths and mental ability
 অধ্যায়ভিত্তিক পরীক্ষা => Chapter tests
+চাকরি ট্র্যাকার => Job tracker
 মনে রাখার কৌশল => Memory tricks
 শব্দ ও ফ্ল্যাশকার্ড => Words and flashcards
 পড়ো => Read

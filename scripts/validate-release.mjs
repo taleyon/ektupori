@@ -189,5 +189,9 @@ check(tricksData.length >= 40 && tricksData.every((t) => t.length === 8 && t[3] 
 const chapterIndex = JSON.parse(read('exams/chapters.json'));
 check(chapterIndex.every(([s, chs]) => { const d = JSON.parse(read(`exams/ch-${s}.json`)); return chs.every((c) => (d[c[0]] || []).length === c[3]); }), 'Chapter files match the chapter index');
 
+const jobsJs = read('jobs.js');
+check(html.includes('<script src="./jobs.js"></script>') && serviceWorker.includes("'./jobs.js'") && jobsJs.includes('titles.jobs') && !/type="password"/.test(jobsJs), 'Job tracker is loaded, cached offline and has no password field');
+check(!/fetch\([^)]*teletalk/i.test(jobsJs + read('server/worker.js')), 'Teletalk pages are only linked, never fetched');
+
 console.log(`Ektu Pori release validation passed: ${checks.length} checks.`);
 for (const message of checks) console.log(`✔ ${message}`);

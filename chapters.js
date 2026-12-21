@@ -123,7 +123,7 @@
   window.addEventListener('ektupori:languagechange', () => { if (currentPage === 'chapters') render(); });
   window.addEventListener('ektupori:synced', () => { if (currentPage === 'chapters' && S.view === 'list') load().then(render).catch(() => {}); });
 
-  window.ektuporiChapters = { next: () => (IDX && P ? nextUp() : null), load, name: c => chName(c), subject: s => SUBJ && L(...SUBJ[s]), status };
+  window.ektuporiChapters = { next: () => (IDX && P ? nextUp() : null), left: () => (IDX && P ? allCh().filter(([, c]) => status(c[0]) !== 'done').length : null), load, name: c => chName(c), subject: s => SUBJ && L(...SUBJ[s]), status };
   titles.chapters = ['অধ্যায়ভিত্তিক পরীক্ষা', ''];
   const previousRender = renderPage;
   renderPage = async function () { if (currentPage !== 'chapters') { clearInterval(timer); return previousRender(); } if (S.test && !S.test.done) S.view = 'test'; else { S.test = null; S.view = 'list'; } render(); try { await load(); } catch { } render(); if (S.view === 'test' && !S.test?.done) tick(); };
