@@ -41,8 +41,32 @@
     const grid = `<div class="wd-table tp-table c${n}${pins && n > 3 && b.m !== 'world' ? ' stack' : ''}"><table><thead><tr>${heads.map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${b.r.map((r, j) => `<tr${pins ? ` data-row="${j}"` : ''}><th scope="row">${pins ? `<button type="button" data-tp="pin" data-v="${j}">${b.m !== 'rivers' ? `<i>${num(j + 1)}</i>` : ''}${at(r)}</button>` : at(r)}</th>${heads.slice(1).map((x, i) => `<td data-l="${x}"><span class="hi">${at(r, i * 2 + 2)}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     return pins ? `<div class="tp-mapped${b.m === 'world' ? ' wide' : ''}">${mapOf(b)}${grid}</div>` : grid;
   }
+  // Official links (the book shelf) and pictures from Wikimedia Commons, fetched only when a gallery is on screen.
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; } };
+  const links = b => `<ul class="tp-links">${b.r.map((r, i) => `<li><a href="${h(b.u[i])}" target="_blank" rel="noopener noreferrer">${at(r)}</a><span class="hi">${at(r, 2)}</span><small>${h(host(b.u[i]))}</small></li>`).join('')}</ul>`;
+  const gallery = b => `<div class="tp-gallery">${b.r.map((r, i) => `<figure><div class="tp-pic" data-file="${h(b.f[i] || '')}"><span>${at(r)}</span></div><figcaption><b>${at(r)}</b><span class="hi">${at(r, 2)}</span></figcaption></figure>`).join('')}</div><p class="wd-foot">${L('ছবি: Wikimedia Commons, মুক্ত লাইসেন্স বা পাবলিক ডোমেইন। ছবিতে চাপ দিলে ছবির উৎস ও লাইসেন্সের পাতা খুলবে। Internet না থাকলে শুধু নাম দেখা যাবে।', 'Pictures: Wikimedia Commons, free licence or public domain. Press a picture to open its source and licence page. Without internet only the names show.')}</p>`;
+  const PICS = new Map();
+  async function pictures(root = document) {
+    const boxes = [...root.querySelectorAll('.tp-pic[data-file]:not(.done)')].filter(x => x.dataset.file); if (!boxes.length) return;
+    const want = [...new Set(boxes.map(x => x.dataset.file))].filter(f => !PICS.has(f));
+    for (let i = 0; i < want.length; i += 40) {
+      const part = want.slice(i, i + 40), url = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=url&iiurlwidth=480&titles=' + encodeURIComponent(part.map(f => 'File:' + f).join('|'));
+      try {
+        const r = await fetch(url); if (!r.ok) throw new Error('commons'); const j = await r.json(), key = t => t.replace(/^File:/, '').replace(/_/g, ' ');
+        const got = new Map((j.query?.pages || []).filter(p => p.imageinfo?.[0]?.thumburl).map(p => [key(p.title), p.imageinfo[0]]));
+        for (const f of part) PICS.set(f, got.get(key(f)) || null);
+      } catch (e) { console.warn(e); return; }
+    }
+    for (const box of boxes) {
+      const info = PICS.get(box.dataset.file); box.classList.add('done'); if (!info) continue;
+      const name = box.querySelector('span')?.textContent || '';
+      box.innerHTML = `<a href="${h(info.descriptionurl)}" target="_blank" rel="noopener noreferrer"><img src="${h(info.thumburl)}" alt="${h(name)}" loading="lazy" decoding="async"></a>`;
+    }
+  }
+
   const block = b => {
     if (b.k === 'admin') return adminHTML();
+    if (b.k === 'links' || b.k === 'gallery') return `<section class="tp-wide">${b.t ? `<h2>${at(b.t)}</h2>` : ''}${note(b.note)}${(b.k === 'links' ? links : gallery)(b)}</section>`;
     if (b.k === 'text') return `<p class="tp-lead">${b.r.map(r => at(r)).join('</p><p class="tp-lead">')}</p>`;
     const body = note(b.note) + { facts, line, tree, bars, table }[b.k](b), title = b.t ? `<h2>${at(b.t)}</h2>` : '';
     return b.k === 'table' ? `<section class="tp-wide">${title}${body}</section>` : `<section class="wd-sheet">${title}${body}</section>`;
@@ -109,6 +133,7 @@
     if (!D) { c.innerHTML = `<div class="wd" data-preserve-language><div class="wd-wait">${failed ? `<p>${L('তথ্য আনা গেল না। Internet সংযোগ দেখে আবার চেষ্টা করো।', 'Could not load this. Check your connection and try again.')}</p><button class="btn btn-primary" type="button" data-tp="again">${L('আবার চেষ্টা করো', 'Try again')}</button>` : L('খুলছে…', 'Opening…')}</div></div>`; return; }
     c.innerHTML = `<div class="wd hs tp${S.hide ? ' hiding' : ''}" data-preserve-language><input class="field tp-search" id="tpSearch" type="search" value="${h(S.q)}" placeholder="${L('বাংলাদেশ ও ইতিহাসের সব তথ্যে খোঁজো', 'Search all facts on Bangladesh and its history')}" aria-label="${L('খোঁজো', 'Search')}"><div id="tpBody">${body()}</div></div>`;
     if (S.topic === 'admin') drawDistrict();
+    pictures(c);
     const nav = c.querySelector('.tp-split nav'), on = nav?.querySelector('[aria-current=true]'); if (on && nav.scrollHeight > nav.clientHeight) nav.scrollTop = on.offsetTop - nav.offsetTop - nav.clientHeight / 2;
   }
   const redraw = top => { if (here()) render(); else if (currentPage === 'history') window.ektuporiHistory?.render(); if (top) window.scrollTo(0, 0); };
@@ -135,7 +160,7 @@
   let wait; document.addEventListener('input', e => { if (e.target.id !== 'tpSearch') return; S.q = e.target.value; clearTimeout(wait); wait = setTimeout(() => { const b = document.getElementById('tpBody'); if (b) b.innerHTML = body(); if (S.q.trim().length > 1) window.ektuporiHistory.load().then(() => { if (b?.isConnected) b.innerHTML = body(); }, () => {}); }, 160); });
   async function open() { failed = false; render(); if (D) return; try { await load(); } catch { failed = true; } render(); }
   window.addEventListener('ektupori:languagechange', () => { if (here()) render(); });
-  window.ektuporiTopics = { load, blocks, html: id => blocks(topic(id)), title: id => at(topic(id).t) };
+  window.ektuporiTopics = { load, blocks, pictures, html: id => blocks(topic(id)), title: id => at(topic(id).t) };
   titles.bangladesh = ['বাংলাদেশ পরিচিতি', ''];
   const previousRender = renderPage;
   renderPage = async function () { if (currentPage !== 'bangladesh') return previousRender(); await open(); };

@@ -30,3 +30,15 @@
 .tp-ground.own { fill:#E3EFD6; } .wd-sea .tp-place { font-size:24px; fill:#51666F; pointer-events:none; } .tp-mapped.wide { grid-template-columns:1fr; } .wd .tp-mapped.wide .tp-map { position:static; width:100%; } .at-levant .tp-pin > g { transform:scale(1.7); } .wd-sea.at-levant .tp-place { font-size:32px; } .wd .at-sub { width:100%; } .tp-head .btn-primary { min-height:38px; font-size:14px; }
 @media(min-width:761px) { .tp-mapped.wide .tp-table th[scope=row] { width:22%; } }
 @media(max-width:760px) { .wd .tp-mapped .at-sub,.wd .tp-mapped.wide .tp-map { width:calc(100% + 28px); } .wd-sea .tp-place { font-size:32px; } .tp-map .tp-pin > g { transform:scale(1.5); } .at-world .tp-pin > g { transform:scale(1.9); } .at-world .tp-pin.on > g { transform:scale(2.4); } }
+/* Book shelf links and picture galleries */
+.tp-links { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
+.tp-links li { display:grid; gap:3px; padding:13px 16px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+.tp-links a { color:var(--accent); font-size:16px; font-weight:650; text-decoration:underline; text-underline-offset:3px; }
+.tp-links span { color:var(--ink); line-height:1.55; } .tp-links small { color:var(--muted); font-size:13px; }
+.tp-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:18px; margin:4px 0 8px; }
+.tp-gallery figure { margin:0; }
+.tp-pic { display:grid; place-items:center; aspect-ratio:4/3; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+.tp-pic a { display:block; width:100%; height:100%; } .tp-pic img { display:block; width:100%; height:100%; object-fit:contain; }
+.tp-pic > span { padding:12px; color:var(--muted); font-size:14px; text-align:center; }
+.tp-gallery figcaption { padding-top:8px; font-size:14.5px; line-height:1.5; } .tp-gallery figcaption b { display:block; font-weight:650; } .tp-gallery figcaption span { color:var(--muted); }
+@media (max-width:560px) { .tp-gallery { grid-template-columns:1fr 1fr; gap:12px; } .tp-gallery figcaption { font-size:13.5px; } }

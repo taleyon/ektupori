@@ -189,6 +189,9 @@ check(tricksData.length >= 40 && tricksData.every((t) => t.length === 8 && t[3] 
 const chapterIndex = JSON.parse(read('exams/chapters.json'));
 check(chapterIndex.every(([s, chs]) => { const d = JSON.parse(read(`exams/ch-${s}.json`)); return chs.every((c) => (d[c[0]] || []).length === c[3]); }), 'Chapter files match the chapter index');
 
+const shelfBlocks = [...guide.topics, ...worldGuide.topics].flatMap((t) => t.b);
+check(['nations', 'arts'].every((p) => html.includes(`data-page="${p}"`) && read('guides.js').includes(`${p}: { name:`)) && ['c-usa', 'c-uk', 'c-saudi', 'c-uae', 'c-india', 'c-pakistan', 'c-malaysia', 'c-myanmar', 'c-china', 'c-hongkong', 'c-russia', 'c-israel', 'c-iran', 'c-qatar', 'c-yemen', 'c-ukraine', 'c-nkorea', 'c-france', 'c-canada', 'c-japan', 'c-germany'].every((id) => worldGuide.topics.some((t) => t.id === id && t.g === 'nations')), 'Country, treaty and art pages are in the menu with all 21 country profiles');
+check(shelfBlocks.filter((b) => b.k === 'links').every((b) => b.u.length === b.r.length && b.u.every((u) => /^https?:\/\/[a-z0-9.-]+\.(gov\.bd|org|org\.bd)\//.test(u))) && shelfBlocks.filter((b) => b.k === 'gallery').every((b) => b.f.length === b.r.length && b.f.every(Boolean)), 'Book links point to official or free sites and every picture names its Commons file');
 const jobsJs = read('jobs.js');
 check(html.includes('<script src="./jobs.js"></script>') && serviceWorker.includes("'./jobs.js'") && jobsJs.includes('titles.jobs') && !/type="password"/.test(jobsJs), 'Job tracker is loaded, cached offline and has no password field');
 check(!/fetch\([^)]*teletalk/i.test(jobsJs + read('server/worker.js')), 'Teletalk pages are only linked, never fetched');
