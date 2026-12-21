@@ -119,7 +119,7 @@
         // No body means the server copy is the one this device already merged (or there is none).
         const merged = await merge(got.data), touched = await apply(merged.writes, merged.drops);
         meta.tombs = merged.tombs; meta.held = merged.held;
-        if (touched.length) { await refreshStores(touched); if (!document.activeElement?.matches?.('input,textarea,select')) await renderPage(); }
+        if (touched.length) { await refreshStores(touched); window.dispatchEvent(new CustomEvent('ektupori:synced', { detail: touched })); if (!document.activeElement?.matches?.('input,textarea,select')) await renderPage(); }
         if (got.data && merged.ahead) meta.dirty ||= started;
         if (!meta.dirty && info.version) { meta.version = info.version; S.info = info; break; }
         const text = JSON.stringify(merged.data), body = canZip ? await zip(text) : new TextEncoder().encode(text);

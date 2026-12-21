@@ -117,6 +117,7 @@ Main => মূল মেনু
 কী পড়ছ? => What are you reading?
 PDF-এ লেখা নির্বাচন করো, অথবা এখানে লিখো => Select text in the PDF, or type here
 অনুবাদের লেখা => Text to translate
+গণিত ও মানসিক দক্ষতা => Maths and mental ability
 অনুবাদের ভাষা => Translate to
 হলুদ দাগ => Yellow highlight
 সবুজ দাগ => Green highlight

@@ -48,3 +48,34 @@
 .ac-code { border:2px solid #F2A32C; } .ac-code code { display:block; margin-top:12px; padding:14px; border-radius:10px; background:var(--accent2); font-size:24px; font-weight:700; letter-spacing:.06em; text-align:center; overflow-wrap:anywhere; } .ac-warn { border-color:#C0392B; }
 [data-theme=dark] .ac-state[data-state=wait] { background:#3A2220; }
 @media(max-width:760px) { .ac-door { grid-template-columns:1fr; } .ac-card { padding:18px 16px; } .ac-row .btn { flex:1; } .ac-code code { font-size:20px; } }
+
+/* Maths and mental ability practice */
+.mt-top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 16px}
+.mt-top p{margin:0;max-width:62ch;color:var(--muted);line-height:1.6}
+.mt .tp-split nav h2{font-size:13px;margin:14px 0 6px;color:var(--muted);font-weight:700}
+.mt .tp-split nav h2:first-child{margin-top:0}
+.mt .tp-split nav button{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mt .tp-split nav button i{font-style:normal;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--accent2)}
+.mt .tp-split nav button i.low{color:#b42318;background:#fdecea}
+.mt .tp-split nav button i.mid{color:#8a5a00;background:#fff4d6}
+.mt .tp-split nav button i.ok{color:#146c43;background:#e4f5ec}
+.mt-notes ul{margin:8px 0 0;padding-left:20px;line-height:1.8}
+.mt-notes li+li{margin-top:4px}
+.mt-q{margin-top:16px}
+.mt-q h3{font-size:18px;line-height:1.6;margin:6px 0 14px;font-weight:650}
+.mt-meta{margin:0;color:var(--muted);font-size:13px}
+.mt-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mt-opts button{display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);min-height:52px}
+.mt-opts button:hover:not(:disabled){border-color:var(--accent,#1d4ed8)}
+.mt-opts button b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--accent2);font-size:13px}
+.mt-opts button.right{border-color:#1f9d55;background:#e9f8ef;color:#0f5132}
+.mt-opts button.wrong{border-color:#d92d20;background:#fdecea;color:#7a1610}
+.mt-opts button:disabled{cursor:default;opacity:1}
+.mt-opts button:disabled:not(.right):not(.wrong){color:var(--muted)}
+.mt-why{margin-top:16px;padding:14px 16px;border-radius:10px;border-left:4px solid #1f9d55;background:var(--accent2)}
+.mt-why.no{border-left-color:#d92d20}
+.mt-why h4{margin:10px 0 4px;font-size:14px}
+.mt-why ol{margin:0;padding-left:22px;line-height:1.8}
+.mt-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+@media (max-width:640px){.mt-opts{grid-template-columns:1fr}.mt-q h3{font-size:16px}}
+.mt-intro p{line-height:1.7;max-width:64ch}.mt-intro h3{font-size:15px;margin:16px 0 8px}

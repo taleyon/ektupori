@@ -171,5 +171,9 @@ const darkClassSelectors = styles
   .flatMap((name) => [...read(name).matchAll(/\.dark\s+[^{,]+/g)].map((match) => `${name}: ${match[0]}`));
 check(darkClassSelectors.length === 0, `All dark-mode rules use the active data-theme selector (remaining: ${darkClassSelectors.join('; ') || 'none'})`);
 
+const mathJs = read('math.js');
+check(html.includes('data-page="math"') && html.includes('<script src="./math.js"></script>') && serviceWorker.includes("'./math.js'") && uiIcons.includes("math:'sigma'") && /গণিত ও মানসিক দক্ষতা => /.test(interfaceText), 'Maths and mental ability page is wired into the menu, icons, offline cache and English text');
+check(mathJs.includes('window.ektuporiMath') && read('mock.js').includes('ektuporiMath'), 'Model test draws fresh maths and mental-ability questions');
+
 console.log(`Ektu Pori release validation passed: ${checks.length} checks.`);
 for (const message of checks) console.log(`✔ ${message}`);

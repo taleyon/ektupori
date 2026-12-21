@@ -22,13 +22,15 @@
     for (const [s] of raw.sort((a, b) => b[1] % 1 - a[1] % 1)) if (left-- > 0) out.set(s, out.get(s) + 1); return out;
   }
   function fromLists(sub, n) {
+    // Maths and mental ability take fresh questions with new numbers from the practice page.
+    if (sub === 7 || sub === 8) { const X = window.ektuporiMath, out = []; if (!X) return out; while (out.length < n) { const q = X.mcq(sub === 7 ? 'm' : 'a', sub); if (!out.some(x => x[0] === q[0])) out.push([...q, null, 'math']); } return out; }
     const M = window.ektuporiMemory, D = M?.data(); if (!D) return []; const kinds = { 2: ['hist'], 3: ['wld'], 5: ['sci', 'sci', 'inv'], 6: ['ict', 'ict', 'abbr'] }[sub] || (sub === 0 ? ['bopp', 'bsyn', 'bone', 'bidiom'] : ['word', 'word', 'prep', 'idiom', 'one', 'quote', 'char', 'spell', 'term']), out = [];
     while (out.length < n) { const k = kinds[out.length % kinds.length], r = D[k][Math.floor(Math.random() * D[k].length)], q = M.ask(k, r); if (out.some(x => x[0] === q.q && x[6] === r[0]) || q.o.length !== 4) continue; out.push([q.q, q.o, q.o.indexOf(q.a), sub, q.a === r[1] && r.length === 5 ? r[3] : r.filter(x => typeof x === 'string' && x.length > 1).join(' — ').replace(/~/g, ''), null, r[0]]); } return out;
   }
   async function begin() {
     busy = true; render(); try { await load(); if (S.mem) await window.ektuporiMemory.load(); } catch (e) { console.warn(e); busy = false; failed = true; render(); return; }
     busy = false; failed = false; const subs = [...S.subs].sort((a, b) => a - b), list = [];
-    for (const [s, n] of share(S.size, subs)) { const extra = S.mem && [0, 1, 2, 3, 5, 6].includes(s) ? Math.round(n * (s < 2 ? .3 : .2)) : 0; list.push(...shuffle(pool[s].slice()).slice(0, n - extra), ...fromLists(s, extra)); }
+    for (const [s, n] of share(S.size, subs)) { const extra = (S.mem && [0, 1, 2, 3, 5, 6].includes(s)) || (window.ektuporiMath && (s === 7 || s === 8)) ? Math.round(n * (s < 2 ? .3 : .2)) : 0; list.push(...shuffle(pool[s].slice()).slice(0, n - extra), ...fromLists(s, extra)); }
     const mins = SIZES.find(x => x[0] === S.size)[1]; T = { list, ans: {}, end: Date.now() + mins * 6e4, mins, done: 0 }; keep(T); render(); window.scrollTo(0, 0);
   }
   const marks = () => { const t = { right: 0, wrong: 0, by: new Map() }; T.list.forEach((q, i) => { const b = t.by.get(q[3]) || t.by.set(q[3], [0, 0, 0]).get(q[3]); b[2]++; if (!(i in T.ans)) return; const ok = T.ans[i] === q[2]; t[ok ? 'right' : 'wrong']++; b[ok ? 0 : 1]++; }); t.skip = T.list.length - t.right - t.wrong; t.net = t.right - t.wrong * .5; return t; };
@@ -38,7 +40,7 @@
   const subject = s => h(I.s[s][isEn() ? 1 : 0]);
   function question(q, i) {
     const a = T.ans[i], end = T.done;
-    return `<li class="ex-q" id="mk${i}">${end ? `<p class="ex-from">${q[5] ? h(q[5][isEn() ? 1 : 0]) : L('মুখস্থ তালিকা থেকে', 'From the memorise lists')}</p>` : ''}<h3><b>${num(i + 1)}</b><span>${h(q[0])}</span></h3><div class="ex-opts">${q[1].map((o, j) => `<button type="button" ${end ? 'disabled' : `data-mk="pick" data-v="${i}:${j}" aria-pressed="${a === j}"`} class="${end ? (j === q[2] ? 'right' : j === a ? 'wrong' : '') : a === j ? 'chosen' : ''}"><i>${MARK[j]}</i><span>${h(o)}</span></button>`).join('')}</div>${end ? `<div class="ex-why">${q[4] ? `<p>${h(q[4])}</p>` : `<p class="none">${L('ব্যাখ্যা এখনো লেখা হয়নি।', 'No explanation written yet.')}</p>`}</div>` : ''}</li>`;
+    return `<li class="ex-q" id="mk${i}">${end ? `<p class="ex-from">${q[5] ? h(q[5][isEn() ? 1 : 0]) : q[6] === 'math' ? L('গণিত অনুশীলন থেকে, নতুন সংখ্যায়', 'From maths practice, with new numbers') : L('মুখস্থ তালিকা থেকে', 'From the memorise lists')}</p>` : ''}<h3><b>${num(i + 1)}</b><span>${h(q[0])}</span></h3><div class="ex-opts">${q[1].map((o, j) => `<button type="button" ${end ? 'disabled' : `data-mk="pick" data-v="${i}:${j}" aria-pressed="${a === j}"`} class="${end ? (j === q[2] ? 'right' : j === a ? 'wrong' : '') : a === j ? 'chosen' : ''}"><i>${MARK[j]}</i><span>${h(o)}</span></button>`).join('')}</div>${end ? `<div class="ex-why">${q[4] ? `<p>${h(q[4])}</p>` : `<p class="none">${L('ব্যাখ্যা এখনো লেখা হয়নি।', 'No explanation written yet.')}</p>`}</div>` : ''}</li>`;
   }
   function paper() {
     let last = -1; const n = Object.keys(T.ans).length;
