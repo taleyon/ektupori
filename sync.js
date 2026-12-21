@@ -144,7 +144,7 @@
 
   // ---------- sign-in state ----------
   async function check() {
-    try { const d = await api('GET', 'me'); S.me = d.user; } catch (error) { if (error.code !== 'offline') S.me = null; }
+    try { const d = await api('GET', 'me'); S.me = d.user; S.admin = Boolean(d.admin); } catch (error) { if (error.code !== 'offline') S.me = null; }
     S.checked = true;
     // This device last synced with another account: ask before mixing the two people's data.
     S.other = Boolean(S.me && meta.user && meta.user !== S.me.id);
@@ -194,6 +194,7 @@
       ${S.other ? `<section class="ac-card ac-warn"><h2>${L('এই ডিভাইস আগে অন্য অ্যাকাউন্টে ব্যাকআপ হতো', 'This device used to back up to another account')}</h2><p>${L('এখন মিলিয়ে নিলে এই ডিভাইসের সব data এই অ্যাকাউন্টেও যাবে। নিজের ডিভাইস হলে মিলিয়ে নাও; অন্যের হলে লগআউট করো।', 'Merging now puts all of this device’s data into this account too. Merge if it is your own device; otherwise sign out.')}</p><div class="ac-row"><button class="btn btn-primary" type="button" data-ac="adopt">${L('মিলিয়ে নাও', 'Merge')}</button><button class="btn btn-outline" type="button" data-ac="logout">${L('লগআউট', 'Sign out')}</button></div></section>` : ''}
       <section class="ac-card ac-me"><div><h2>${h(S.me.name)}</h2><p>ID: <b>${h(S.me.handle)}</b></p></div><div class="ac-state" data-state="${S.other ? 'wait' : S.error ? 'wait' : S.busy || meta.dirty ? 'busy' : 'cloud'}"><b>${state}</b>${meta.last ? `<span>${L('শেষবার মিলিয়েছে', 'Last synced')}: ${ago(meta.last)}</span>` : ''}${i?.size ? `<span>${L('ক্লাউডে আছে', 'In the cloud')}: ${kb(i.size)}${i.device ? `, ${L('শেষবার তোলা', 'last from')} ${h(i.device)}` : ''}</span>` : ''}</div>
         <div class="ac-row"><button class="btn btn-primary" type="button" data-ac="now" ${S.busy || S.other ? 'disabled' : ''}>${L('এখনই মিলিয়ে নাও', 'Sync now')}</button><button class="btn btn-outline" type="button" data-ac="logout">${L('লগআউট', 'Sign out')}</button></div></section>
+      ${S.admin ? `<section class="ac-card"><h2>${L('ভুলের রিপোর্ট', 'Mistake reports')}</h2><p>${L('পড়ুয়ারা যেসব প্রশ্নে ভুল আছে বলে জানিয়েছে, সেগুলো এখানে দেখা যায়। এটি শুধু তোমার মতো admin অ্যাকাউন্ট দেখতে পায়।', 'Questions that learners have flagged as wrong. Only admin accounts like yours can see this.')}</p><div class="ac-row"><button class="btn btn-outline" type="button" data-ac="reports">${L('রিপোর্টগুলো খোলো', 'Open the reports')}</button></div></section>` : ''}
       <section class="ac-card"><h2>${L('কী কী জমা থাকে', 'What is backed up')}</h2><p>${L('প্রশ্ন ও ফোল্ডার, নোট, কাজ, পড়ার হিসাব, মুখস্থের অগ্রগতি, শব্দ, অনুবাদ, পত্রিকার রুটিন, পরীক্ষার ফলাফল, বিষয় ও সিলেবাস, YouTube ক্লাসের link। PDF ফাইল যায় না।', 'Questions and folders, notes, tasks, study time, memorise progress, words, translations, the newspaper routine, test results, subjects and syllabus, and YouTube class links. PDF files are not included.')}</p><p class="wd-foot">${L('লগআউট করলে এই ডিভাইসের data মুছে যায় না। Password বদলাতে বা অ্যাকাউন্ট মুছতে Study Room-এর সেটিংস দেখো।', 'Signing out does not delete this device’s data. To change your password or delete the account, use the Study Room settings.')}</p></section>`;
   }
   function draw() {
@@ -212,6 +213,7 @@
     } catch (error) { err.textContent = say(error.code); err.hidden = false; btn.disabled = false; }
   }
   const acts = {
+    reports() { setPage('reports'); },
     tab(v) { S.tab = v; draw(); document.querySelector('.ac-card input')?.focus(); },
     now: () => { meta.dirty ||= Date.now(); sync(true); draw(); },
     async copy() { try { await navigator.clipboard.writeText(pretty(S.recovery)); toast(L('কপি হয়েছে', 'Copied')); } catch { toast(L('কপি হয়নি; হাতে লিখে নাও।', 'Could not copy; write it down.')); } },

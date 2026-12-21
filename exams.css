@@ -79,3 +79,72 @@
 .mt-go{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 @media (max-width:640px){.mt-opts{grid-template-columns:1fr}.mt-q h3{font-size:16px}}
 .mt-intro p{line-height:1.7;max-width:64ch}.mt-intro h3{font-size:15px;margin:16px 0 8px}
+
+/* Mistake report button and form */
+.rp-btn{background:none;border:0;padding:6px 2px;margin-top:8px;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rp-btn:hover{color:var(--ink)}
+.rp-btn[data-done]{text-decoration:none;cursor:default}
+.mm-go{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.mm-go .rp-btn{margin-top:20px}
+.rp-back{position:fixed;inset:0;z-index:2000;background:rgba(10,20,15,.45);display:grid;place-items:center;padding:16px}
+.rp-box{width:min(480px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:14px;padding:22px 22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.rp-box h2{margin:0 0 8px;font-size:20px}
+.rp-item{margin:0 0 14px;padding:10px 12px;border-radius:8px;background:var(--accent2);line-height:1.55}
+.rp-box fieldset{border:0;padding:0;margin:0 0 12px;display:grid;gap:6px}
+.rp-box legend{font-weight:650;margin-bottom:6px}
+.rp-box fieldset label{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.rp-note{display:grid;gap:6px}
+.rp-note textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.rp-foot{color:var(--muted);font-size:13px;margin:10px 0 12px}
+.rp-act{display:flex;justify-content:flex-end;gap:10px}
+.rp-tabs{margin-bottom:16px}
+.rp-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.rp-list li{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.rp-meta{margin:0 0 8px;color:var(--muted);font-size:13px}.rp-meta b{color:var(--ink)}
+.rp-list pre{white-space:pre-wrap;font:inherit;margin:0 0 8px;line-height:1.6}
+.rp-says{margin:0 0 10px;padding:8px 12px;border-left:3px solid var(--accent);background:var(--accent2)}
+
+/* Written exam prep */
+.mt .tp-split nav button i:not(.low):not(.mid):not(.ok){background:transparent;color:var(--muted);font-weight:600}
+.wr .tp-head p{color:var(--muted);margin:4px 0 0}
+.wr-part{margin-top:14px}
+.wr-ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px}
+.wr-ph h2{margin:0}.wr-ph span{color:var(--muted);font-size:14px}
+.wr-part > p{line-height:1.7;max-width:70ch}
+.wr-part details{margin:12px 0}
+.wr-part summary{cursor:pointer;font-weight:650;padding:6px 0}
+.wr-prompts{margin:6px 0 0;padding-left:22px;display:grid;gap:10px}
+.wr-prompts li{line-height:1.6}
+.wr-prompts li span{display:block;margin-bottom:6px}
+.wr-prompts .btn{min-height:34px;padding:0 14px;font-size:14px}
+.wr-part h3{font-size:15px;margin:14px 0 6px}
+.wr-check{margin:0;padding-left:20px;line-height:1.8;color:var(--muted)}
+.wr-q{font-size:18px;font-weight:650;line-height:1.6;margin:0 0 12px}
+.wr-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.wr-bar b{font-size:26px;font-variant-numeric:tabular-nums;min-width:90px}
+.wr-bar b.over{color:#b42318}
+.wr-bar span{color:var(--muted)}
+.wr-mode{display:flex;align-items:center;gap:8px;margin-left:auto}
+.wr-write textarea{width:100%;min-height:52vh;border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.85;resize:vertical}
+.wr-count{color:var(--muted);font-size:13px;margin:6px 0 0;text-align:right}
+.wr-paper{padding:18px;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
+.wr-ticks{border:0;padding:0;margin:14px 0;display:grid;gap:8px}
+.wr-ticks legend{font-weight:650;margin-bottom:8px}
+.wr-ticks label{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.wr-mine{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.wr-mine li{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 16px}
+.wr-mine summary{cursor:pointer;display:grid;gap:4px}
+.wr-mine summary span{color:var(--muted);font-size:13px}
+.wr-ans{white-space:pre-wrap;line-height:1.8;margin:12px 0;padding-top:10px;border-top:1px solid var(--line)}
+@media (max-width:640px){.wr-mode{margin-left:0}.wr-write textarea{min-height:45vh;font-size:16px}}
+
+/* Install and reminder card on Settings */
+.rm-card{margin-bottom:18px}
+.rm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}
+.rm-card h2{font-size:18px;margin:0 0 6px}
+.rm-card p{line-height:1.65;margin:0 0 10px}
+.rm-foot{color:var(--muted);font-size:13px}
+.rm-time{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.rm-time input{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);color:var(--ink)}
+.rm-acts{margin-bottom:6px}
+.rm-on{display:flex;gap:10px;align-items:flex-start;line-height:1.5;margin-top:6px}

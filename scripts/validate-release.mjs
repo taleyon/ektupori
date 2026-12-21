@@ -175,5 +175,12 @@ const mathJs = read('math.js');
 check(html.includes('data-page="math"') && html.includes('<script src="./math.js"></script>') && serviceWorker.includes("'./math.js'") && uiIcons.includes("math:'sigma'") && /গণিত ও মানসিক দক্ষতা => /.test(interfaceText), 'Maths and mental ability page is wired into the menu, icons, offline cache and English text');
 check(mathJs.includes('window.ektuporiMath') && read('mock.js').includes('ektuporiMath'), 'Model test draws fresh maths and mental-ability questions');
 
+for (const [page, file] of [['written', 'written.js'], ['reports', 'report.js']]) check(html.includes(`<script src="./${file}"></script>`) && serviceWorker.includes(`'./${file}'`) && read(file).includes(`titles.${page}`), `${file} is loaded, cached offline and names its page`);
+check(html.includes('data-page="written"') && uiIcons.includes("written:'edit'"), 'Written exam prep has a menu entry and icon');
+check(html.includes('<script src="./reminder.js"></script>') && serviceWorker.includes("'./reminder.js'") && read('reminder.js').includes('RRULE:FREQ=DAILY'), 'Daily reminder can be added to the phone calendar');
+const worker = read('server/worker.js');
+check(worker.includes("path === 'report'") && worker.includes('isAdmin(me)') && /reports\(id INTEGER/.test(worker), 'Mistake reports reach the server and only admin accounts can read them');
+check(['exams.js', 'mock.js', 'memory.js', 'math.js'].every((f) => read(f).includes('ektuporiReport')), 'Every answered question offers a “something wrong?” report');
+
 console.log(`Ektu Pori release validation passed: ${checks.length} checks.`);
 for (const message of checks) console.log(`✔ ${message}`);

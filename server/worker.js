@@ -70,7 +70,8 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY AUTOINCREMENT, room INTEGER NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL, data BLOB NOT NULL);
       CREATE INDEX IF NOT EXISTS files_room ON files(room);
       CREATE TABLE IF NOT EXISTS backups(user INTEGER PRIMARY KEY, version INTEGER NOT NULL, saved INTEGER NOT NULL, size INTEGER NOT NULL, enc TEXT NOT NULL, device TEXT NOT NULL DEFAULT '');
-      CREATE TABLE IF NOT EXISTS backup_parts(user INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(user, n));`));
+      CREATE TABLE IF NOT EXISTS backup_parts(user INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(user, n));
+      CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, user INTEGER, ref TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL, note TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0);`));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
@@ -103,10 +104,11 @@ export class Hub extends DurableObject {
     if (method === 'POST' && path === 'signup') return this.signup(await this.body(request), ip, secure);
     if (method === 'POST' && path === 'login') return this.login(await this.body(request), ip, secure);
     if (method === 'POST' && path === 'recover') return this.recover(await this.body(request), ip, secure);
+    if (method === 'POST' && path === 'report') return this.report(await this.body(request), ip, cookie);
 
     const token = cookie ? await sha256(cookie) : '';
     const me = token && this.row('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user WHERE s.token = ? AND s.expires > ?', token, Date.now());
-    if (path === 'me' && method === 'GET') return json(me ? { user: this.person(me), rooms: this.roomsOf(me.id) } : { user: null });
+    if (path === 'me' && method === 'GET') return json(me ? { user: this.person(me), rooms: this.roomsOf(me.id), admin: this.isAdmin(me) || undefined } : { user: null });
     if (!me) refuse(401, 'login');
 
     if (path === 'ws') {
@@ -126,6 +128,8 @@ export class Hub extends DurableObject {
     }
     if (method === 'POST' && path === 'password') return this.changePassword(me, await this.body(request), token, ip);
     if (method === 'POST' && path === 'account/delete') return this.deleteAccount(me, await this.body(request), ip, secure);
+    if (path === 'reports' && method === 'GET') { if (!this.isAdmin(me)) refuse(403, 'not_admin'); return json({ reports: this.rows(`SELECT r.id, r.at, r.ref, r.kind, r.item, r.note, r.done, u.handle FROM reports r LEFT JOIN users u ON u.id = r.user WHERE r.done = ? ORDER BY r.id DESC LIMIT 300`, url.searchParams.get('done') === '1' ? 1 : 0) }); }
+    if (path === 'reports/done' && method === 'POST') { if (!this.isAdmin(me)) refuse(403, 'not_admin'); const b = await this.body(request); this.sql.exec('UPDATE reports SET done = ? WHERE id = ?', b.undo ? 0 : 1, Number(b.id) || 0); return json({ ok: true }); }
     if (path === 'backup' && method === 'GET') return this.readBackup(me, url);
     if (path === 'backup' && method === 'PUT') return this.writeBackup(me, request, url);
     if (path === 'backup' && method === 'DELETE') { this.dropBackup(me.id); return json({ ok: true }); }
@@ -247,6 +251,22 @@ export class Hub extends DurableObject {
     if (!await this.matches(body.old, me)) refuse(403, 'bad_password');
     return json({ recovery: await this.setPassword(me, this.checkPassword(body.password, me.handle), token) });
   }
+  // ---------- mistake reports ----------
+  // Anyone may say a question looks wrong; signing in is not needed. The accounts named in the ADMIN
+  // variable (Cloudflare dashboard, comma-separated IDs) can read them.
+  isAdmin(user) { return String(this.env?.ADMIN || '').toLowerCase().split(/[\s,]+/).filter(Boolean).includes(String(user.handle).toLowerCase()); }
+  async report(body, ip, cookie) {
+    this.throttle('report:' + ip, 40, 60 * 60000);
+    const clip = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
+    const ref = clip(body.ref, 160), kind = clip(body.kind, 40), item = clip(body.item, 1500), note = clip(body.note, 1000);
+    if (!ref || !kind || !item) refuse(400, 'server');
+    if (this.row('SELECT COUNT(*) AS n FROM reports WHERE done = 0').n > 5000) refuse(429, 'too_many');
+    const token = cookie ? await sha256(cookie) : '', user = token && this.row('SELECT user FROM sessions WHERE token = ? AND expires > ?', token, Date.now());
+    if (this.row('SELECT 1 AS x FROM reports WHERE ref = ? AND kind = ? AND note = ? AND done = 0', ref, kind, note)) return json({ ok: true, again: true });
+    this.sql.exec('INSERT INTO reports(at, user, ref, kind, item, note) VALUES (?, ?, ?, ?, ?, ?)', Date.now(), user?.user ?? null, ref, kind, item, note);
+    return json({ ok: true });
+  }
+
   async deleteAccount(me, body, ip, secure) {
     this.throttle('password:' + me.id, 8, 15 * 60000);
     if (!await this.matches(body.password, me)) refuse(403, 'bad_password');
@@ -259,6 +279,7 @@ export class Hub extends DurableObject {
     this.endSessions(me.id);
     this.sql.exec('DELETE FROM banned WHERE user = ?', me.id);
     this.dropBackup(me.id);
+    this.sql.exec('UPDATE reports SET user = NULL WHERE user = ?', me.id);
     this.sql.exec('DELETE FROM users WHERE id = ?', me.id);
     return json({ ok: true }, 200, { 'set-cookie': this.cookie('', 0, secure) });
   }
