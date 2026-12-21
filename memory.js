@@ -155,7 +155,7 @@
   document.addEventListener('keydown', e => { if (!here() || !run || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return; if (e.key === 'Enter' && document.querySelector('[data-mm=next]')) acts.next(); else if (run.q?.picked < 0 && '1234'.includes(e.key) && run.q.o[e.key - 1]) answer(e.key - 1); });
   async function open() { failed = false; render(); try { await load(); await progress(); } catch (e) { console.warn(e); failed = true; } render(); }
   window.addEventListener('ektupori:languagechange', () => { if (here()) { if (run?.q && run.q.picked < 0) run.q = ask(run.q.k, run.q.r); render(); } });
-  window.ektuporiMemory = { open(k) { run = null; Object.assign(S, { deck: k, q: '', asked: false, shown: STEP }); setPage('memory'); window.scrollTo(0, 0); }, load, ask: (k, r) => ask(k, r), data: () => D };
+  window.ektuporiMemory = { open(k) { run = null; Object.assign(S, { deck: k, q: '', asked: false, shown: STEP }); setPage('memory'); window.scrollTo(0, 0); }, load, ask: (k, r) => ask(k, r), data: () => D, decks: DECKS, details: (k, r) => details(k, r) };
   titles.memory = ['মুখস্থ', ''];
   const previousRender = renderPage;
   renderPage = async function () { if (currentPage !== 'memory') return previousRender(); await open(); };

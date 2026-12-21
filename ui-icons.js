@@ -25,7 +25,7 @@
 
   const pageMap = {
     dashboard:'home',youtube:'playSquare',jobs:'briefcase',goals:'target',
-    syllabus:'checkCircle',revisions:'repeat',mistakes:'puzzle',calendar:'calendar',world:'globe',history:'flag',bangladesh:'library',studyrooms:'users',exams:'folder',writers:'bookmark',math:'sigma',written:'edit',reports:'flag',memory:'brain',translate:'languages',account:'cloud',affairs:'newspaper',science:'flask',
+    syllabus:'checkCircle',revisions:'repeat',mistakes:'puzzle',calendar:'calendar',world:'globe',history:'flag',bangladesh:'library',studyrooms:'users',exams:'folder',writers:'bookmark',math:'sigma',chapters:'target',tricks:'sparkles',written:'edit',reports:'flag',memory:'brain',translate:'languages',account:'cloud',affairs:'newspaper',science:'flask',
     library:'bookOpen',notes:'notebook',todos:'listChecks',exam:'clipboardCheck',
     vocabulary:'book',analysis:'chart',questionbank:'clipboardList',currentaffairs:'newspaper',
     newspapers:'newspaper',formulas:'sigma',aiassistant:'bot',settings:'wrench',

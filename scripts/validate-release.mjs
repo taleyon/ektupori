@@ -182,5 +182,12 @@ const worker = read('server/worker.js');
 check(worker.includes("path === 'report'") && worker.includes('isAdmin(me)') && /reports\(id INTEGER/.test(worker), 'Mistake reports reach the server and only admin accounts can read them');
 check(['exams.js', 'mock.js', 'memory.js', 'math.js'].every((f) => read(f).includes('ektuporiReport')), 'Every answered question offers a “something wrong?” report');
 
+for (const [page, file] of [['vocabulary', 'cards.js'], ['tricks', 'tricks.js'], ['chapters', 'chapters.js']]) check(html.includes(`<script src="./${file}"></script>`) && serviceWorker.includes(`'./${file}'`) && read(file).includes(`titles.${page}`), `${file} is loaded, cached offline and names its page`);
+check(['read', 'remember', 'test', 'write', 'me'].every((g) => html.includes(`data-nav-group="${g}"`)) && ['chapters', 'tricks'].every((p) => html.includes(`data-page="${p}"`)), 'The menu has the five study groups and the new pages');
+const tricksData = JSON.parse(read('world/tricks.json'));
+check(tricksData.length >= 40 && tricksData.every((t) => t.length === 8 && t[3] && t[4].length), 'Every memory trick has a cue and its meaning');
+const chapterIndex = JSON.parse(read('exams/chapters.json'));
+check(chapterIndex.every(([s, chs]) => { const d = JSON.parse(read(`exams/ch-${s}.json`)); return chs.every((c) => (d[c[0]] || []).length === c[3]); }), 'Chapter files match the chapter index');
+
 console.log(`Ektu Pori release validation passed: ${checks.length} checks.`);
 for (const message of checks) console.log(`✔ ${message}`);
