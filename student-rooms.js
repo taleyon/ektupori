@@ -68,12 +68,13 @@
     state.me = data.user; state.rooms = data.rooms || []; state.ready = true; state.down = '';
     if (data.recovery) state.recovery = data.recovery;
     try { localStorage.setItem(KNOWN, '1'); } catch { /* private mode */ }
-    connect(); badge();
+    connect(); badge(); window.dispatchEvent(new Event('ektupori:account'));
   }
   function signedOut() {
     Object.assign(state, { me: null, rooms: [], room: null, members: [], messages: [], reply: null, side: false, recovery: '' });
     drafts.clear(); disconnect(); badge();
     try { localStorage.removeItem(KNOWN); } catch { /* private mode */ }
+    window.dispatchEvent(new Event('ektupori:account'));
   }
   async function load() {
     try { const data = await api('GET', 'me'); state.ready = true; state.down = ''; if (data.user) signedIn(data); else if (state.me) signedOut(); }
@@ -321,6 +322,9 @@
     render();
     if (!state.me) { await load(); render(); } else if (state.room) { seen(state.messages.at(-1)?.id || 0); badge(); drawRooms(); }
   };
+  // The account page signs in and out with the same cookie.
+  window.addEventListener('ektupori:signedin', () => { if (!state.me) load().then(() => { if (here()) render(); }); });
+  window.addEventListener('ektupori:signedout', () => { if (state.me) { signedOut(); if (here()) render(); } });
   // Members who are signed in get new-message counts on every page.
   let known = false; try { known = localStorage.getItem(KNOWN) === '1'; } catch { /* private mode */ }
   if (known) setTimeout(() => { if (!state.me && !here()) load(); }, 1500);

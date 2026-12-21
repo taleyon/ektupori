@@ -47,6 +47,7 @@ GPA হিসাব => GPA planner
 পরীক্ষার ডিরেক্টরি => Exam directory
 বিসিএস সিলেবাস => BCS syllabus
 সাহিত্যিক => Writers
+অ্যাকাউন্ট ও ব্যাকআপ => Account and backup
 বিশ্ব ইতিহাস ও রাজনীতি => World history and politics
 বিজ্ঞান ও ICT => Science and ICT
 অনুবাদ => Translation

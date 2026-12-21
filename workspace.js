@@ -89,10 +89,10 @@ async function renameSubject(from,to){
   for(const s of SUBJECT_STORES)for(const row of data[s]){
    let next=null;if(row.subject===from||(!row.subject&&missing(s)))next={...row,subject:to};
    if(s==='attempts'&&Array.isArray(row.questions)&&row.questions.some(q=>q.subject===from))next={...(next||row),questions:row.questions.map(q=>q.subject===from?{...q,subject:to}:q)};
-   if(next)t.objectStore(s).put(next);
+   if(next){window.ektuporiSync?.stamp(next);t.objectStore(s).put(next);}
   }
  });
- await refreshStores(SUBJECT_STORES);
+ await refreshStores(SUBJECT_STORES);window.ektuporiSync?.changed();
 }
 
 /* ---------- PDF shelf ---------- */

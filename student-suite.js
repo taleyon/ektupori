@@ -210,7 +210,7 @@ document.addEventListener('click',async function(e){
  }
 });
 document.addEventListener('submit',async function(e){
- const f=e.target;if(!f.id||!f.id.startsWith('sx-'))return;e.preventDefault();
+ const f=e.target,fid=f.getAttribute?.('id')||'';if(!fid.startsWith('sx-'))return;e.preventDefault();
  if(f.id==='sx-profile-form'){
   const d=sxFormData(f),p=sxProfile();Object.assign(p,{university:d.university.trim(),department:d.department.trim(),program:d.program.trim(),semester:d.semester.trim(),baselineCgpa:sxNum(d.baselineCgpa),completedCredits:sxNum(d.completedCredits),targetCgpa:sxNum(d.targetCgpa),futureCredits:sxNum(d.futureCredits),plannedGpa:sxNum(d.plannedGpa),updatedAt:Date.now()});
   if(p.baselineCgpa<0||p.baselineCgpa>4||p.targetCgpa<0||p.targetCgpa>4||p.plannedGpa<0||p.plannedGpa>4||p.completedCredits<0||p.futureCredits<0){toast('CGPA ০–৪ এবং Credit শূন্য বা তার বেশি হতে হবে।');return}

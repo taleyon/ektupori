@@ -1,9 +1,11 @@
-// Ektu Pori server: student accounts, Study Room chat, and a pass-through for the Nobel Prize API.
+// Ektu Pori server: student accounts, each account's cloud backup, Study Room chat, and a pass-through for the Nobel Prize API.
 // Everything else on the site is a static file. All accounts and messages live in one SQLite-backed
 // Durable Object, so there is nothing to set up by hand.
 import { DurableObject } from 'cloudflare:workers';
 
 const DAY = 86400000;
+// A backup is the app's own data without PDF files, gzipped by the browser. Rows are kept under 2 MB.
+const BACKUP = { max: 20 * 1024 * 1024, part: 1536 * 1024 };
 const LIMIT = { text: 2000, file: 1500000, roomFiles: 60000000, roomMessages: 5000, members: 200, rooms: 30, page: 50 };
 const COOKIE = 'ektu_session';
 const SESSION_DAYS = 60;
@@ -66,7 +68,9 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT, room INTEGER NOT NULL, user INTEGER NOT NULL, at INTEGER NOT NULL, text TEXT NOT NULL, reply INTEGER, file INTEGER);
       CREATE INDEX IF NOT EXISTS messages_room ON messages(room, id);
       CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY AUTOINCREMENT, room INTEGER NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL, size INTEGER NOT NULL, data BLOB NOT NULL);
-      CREATE INDEX IF NOT EXISTS files_room ON files(room);`));
+      CREATE INDEX IF NOT EXISTS files_room ON files(room);
+      CREATE TABLE IF NOT EXISTS backups(user INTEGER PRIMARY KEY, version INTEGER NOT NULL, saved INTEGER NOT NULL, size INTEGER NOT NULL, enc TEXT NOT NULL, device TEXT NOT NULL DEFAULT '');
+      CREATE TABLE IF NOT EXISTS backup_parts(user INTEGER NOT NULL, n INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(user, n));`));
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
@@ -122,6 +126,9 @@ export class Hub extends DurableObject {
     }
     if (method === 'POST' && path === 'password') return this.changePassword(me, await this.body(request), token, ip);
     if (method === 'POST' && path === 'account/delete') return this.deleteAccount(me, await this.body(request), ip, secure);
+    if (path === 'backup' && method === 'GET') return this.readBackup(me, url);
+    if (path === 'backup' && method === 'PUT') return this.writeBackup(me, request, url);
+    if (path === 'backup' && method === 'DELETE') { this.dropBackup(me.id); return json({ ok: true }); }
     if (path === 'rooms' && method === 'GET') return json({ rooms: this.roomsOf(me.id) });
     if (path === 'rooms' && method === 'POST') return this.createRoom(me, await this.body(request));
     if (path === 'rooms/join' && method === 'POST') return this.joinRoom(me, await this.body(request));
@@ -251,9 +258,41 @@ export class Hub extends DurableObject {
     }
     this.endSessions(me.id);
     this.sql.exec('DELETE FROM banned WHERE user = ?', me.id);
+    this.dropBackup(me.id);
     this.sql.exec('DELETE FROM users WHERE id = ?', me.id);
     return json({ ok: true }, 200, { 'set-cookie': this.cookie('', 0, secure) });
   }
+
+  // ---------- backup ----------
+  // One copy per account. A write names the version it was based on, so two devices cannot overwrite
+  // each other: the second gets 409, fetches the newer copy, merges it and tries again.
+  backupInfo(user) { const b = this.row('SELECT version, saved, size, device FROM backups WHERE user = ?', user); return b ? { version: b.version, saved: b.saved, size: b.size, device: b.device } : { version: 0 }; }
+  readBackup(me, url) {
+    const b = this.row('SELECT * FROM backups WHERE user = ?', me.id);
+    if (!b || url.searchParams.get('meta') === '1' || +url.searchParams.get('have') === b.version) return json(this.backupInfo(me.id));
+    const parts = this.rows('SELECT data FROM backup_parts WHERE user = ? ORDER BY n', me.id).map(p => new Uint8Array(p.data));
+    const body = new Uint8Array(parts.reduce((n, p) => n + p.length, 0)); let at = 0;
+    for (const p of parts) { body.set(p, at); at += p.length; }
+    return new Response(body, { headers: { 'content-type': 'application/octet-stream', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-backup-version': String(b.version), 'x-backup-saved': String(b.saved), 'x-backup-enc': b.enc } });
+  }
+  async writeBackup(me, request, url) {
+    this.throttle('backup:' + me.id, 240, 60 * 60000);
+    const enc = url.searchParams.get('enc') === 'gzip' ? 'gzip' : 'json', base = +url.searchParams.get('base') || 0, device = String(url.searchParams.get('device') || '').slice(0, 40);
+    if (+(request.headers.get('content-length') || 0) > BACKUP.max) refuse(413, 'backup_big');
+    const data = new Uint8Array(await request.arrayBuffer());
+    if (!data.length) refuse(400, 'server');
+    if (data.length > BACKUP.max) refuse(413, 'backup_big');
+    const current = this.row('SELECT version FROM backups WHERE user = ?', me.id)?.version || 0;
+    if (current !== base) return json({ error: 'conflict', version: current }, 409);
+    const version = current + 1, saved = Date.now();
+    this.ctx.storage.transactionSync(() => {
+      this.sql.exec('DELETE FROM backup_parts WHERE user = ?', me.id);
+      for (let n = 0, at = 0; at < data.length; n++, at += BACKUP.part) this.sql.exec('INSERT INTO backup_parts(user, n, data) VALUES(?, ?, ?)', me.id, n, data.subarray(at, at + BACKUP.part));
+      this.sql.exec('INSERT INTO backups(user, version, saved, size, enc, device) VALUES(?, ?, ?, ?, ?, ?) ON CONFLICT(user) DO UPDATE SET version = excluded.version, saved = excluded.saved, size = excluded.size, enc = excluded.enc, device = excluded.device', me.id, version, saved, data.length, enc, device);
+    });
+    return json({ version, saved, size: data.length });
+  }
+  dropBackup(user) { this.sql.exec('DELETE FROM backup_parts WHERE user = ?', user); this.sql.exec('DELETE FROM backups WHERE user = ?', user); }
 
   // ---------- rooms ----------
   roomName(value) {
