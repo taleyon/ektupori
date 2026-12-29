@@ -6,6 +6,7 @@ window.EKTU_TEXT = String.raw`
 একটু পড়ি => Ektu Pori
 প্রতিদিন একটু একটু => A little every day
 ড্যাশবোর্ড => Dashboard
+ক্লাস ৮ বৃত্তি => Class 8 scholarship
 আমার বিষয় => My subjects
 PDF লাইব্রেরি => PDF library
 ভিডিও ক্লাস => Video classes

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ektupori-bcs-shell-v37';
+const CACHE_NAME = 'ektupori-bcs-shell-v38';
 const APP_SHELL = [
   './index.html',
   './manifest.webmanifest',
@@ -87,6 +87,14 @@ const APP_SHELL = [
   './vendor/fonts/anek-bangla-latin-wght-normal.woff2',
   './vendor/pdfjs/pdf.min.mjs',
   './vendor/pdfjs/pdf.worker.min.mjs',
+  './class8/index.html',
+  './class8/manifest.webmanifest',
+  './class8/style.css',
+  './class8/math.js',
+  './class8/science.js',
+  './class8/english.js',
+  './class8/bangla.js',
+  './class8/app.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -140,16 +148,18 @@ self.addEventListener('fetch', event => {
   if (url.pathname.startsWith('/api/')) return;
 
   if (request.mode === 'navigate') {
+    // The class 8 pages are a separate page with their own offline copy.
+    const page = url.pathname.includes('/class8/') ? './class8/index.html' : './index.html';
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
         if (response && response.ok) {
           const cache = await caches.open(CACHE_NAME);
-          await cacheSuccessfulResponse(cache, new Request('./index.html'), response);
+          await cacheSuccessfulResponse(cache, new Request(page), response);
         }
         return response;
       } catch (error) {
-        const cached = await caches.match('./index.html');
+        const cached = await caches.match(page);
         return cached || new Response(
           '<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title><body style="font-family:system-ui;padding:2rem"><h2>তুমি এখন Offline</h2><p>আগে Ektu Pori একবার Internet-সহ খুলে নাও। তারপর Offline-এ ব্যবহার করতে পারবে।</p></body></html>',
           { headers: { 'Content-Type': 'text/html; charset=utf-8' }, status: 503 }

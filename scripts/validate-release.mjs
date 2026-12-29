@@ -197,5 +197,17 @@ const jobsJs = read('jobs.js');
 check(html.includes('<script src="./jobs.js"></script>') && serviceWorker.includes("'./jobs.js'") && jobsJs.includes('titles.jobs') && !/type="password"/.test(jobsJs), 'Job tracker is loaded, cached offline and has no password field');
 check(!/fetch\([^)]*teletalk/i.test(jobsJs + read('server/worker.js')), 'Teletalk pages are only linked, never fetched');
 
+// Class 8 scholarship pages
+const c8 = { Math }; c8.window = c8;
+for (const f of ['math', 'science', 'english', 'bangla']) vm.runInNewContext(read(`class8/${f}.js`), c8, { filename: `class8/${f}.js` });
+parseJavaScript(read('class8/app.js'), 'class8/app.js');
+const c8Chapters = c8.C8.flatMap((s) => s.ch.map((c, i) => [`${s.id}-${i + 1}`, c]));
+check(c8.C8.find((s) => s.id === 'math').ch.length === 11 && c8.C8.find((s) => s.id === 'science').ch.length === 14, 'Class 8 has all 11 maths and 14 science chapters');
+const c8Bad = c8Chapters.filter(([, c]) => !c.t || !c.u.length || (c.m || []).some((m) => !m[0] || m[1].length !== 4 || new Set(m[1]).size !== 4 || !m[2]) || (c.cq && c.cq.q.length !== c.cq.a.length) || (c.g || []).some((g) => !c8.C8GEN[g]));
+check(c8Bad.length === 0, `Every class 8 chapter and question is complete (bad: ${c8Bad.map((x) => x[0]).join(', ') || 'none'})`);
+const c8Gen = Object.entries(c8.C8GEN).filter(([, g]) => { for (let i = 0; i < 500; i++) { const [q, o, y] = g(); if (o.length !== 4 || new Set(o.map(String)).size !== 4 || /NaN|undefined|Infinity/.test(q + o + y) || /\d\.\d{3,}/.test(q + o + y)) return true; } return false; });
+check(c8Gen.length === 0, `Class 8 maths practice always has four different options (bad: ${c8Gen.map((x) => x[0]).join(', ') || 'none'})`);
+check(html.includes('href="./class8/"') && [...read('class8/index.html').matchAll(/(?:src|href)="\.\/([^"]+)"/g)].every((m) => serviceWorker.includes(`'./class8/${m[1]}'`)), 'Class 8 pages are in the menu and work offline');
+
 console.log(`Ektu Pori release validation passed: ${checks.length} checks.`);
 for (const message of checks) console.log(`✔ ${message}`);

@@ -55,6 +55,10 @@ Run it locally with `npx wrangler dev`.
 
 `bangla.js` draws the page from `world/bangla.json` (text in both languages) and `world/bangla-maps.json` (war sectors and ancient janapadas). Sector shapes are grouped from upazila boundaries in `bangladesh-geojson`, © OpenStreetMap contributors, under the ODbL; they are approximate.
 
+## Class 8 scholarship
+
+`class8/` is a separate page for class 8 students, linked from the menu and installable on its own. `math.js`, `science.js`, `english.js` and `bangla.js` hold the lessons and questions (the first option of every question is the right one; `app.js` shuffles them), and `math.js` ends with generators for endless practice. Names and results stay in the student's browser under `ektupori-class8`; the Report page makes a text the student can send to a teacher. Never put a student's name in these files: the repository and the site are public.
+
 ## Interface code
 
 - `theme.css` holds the visual system and loads last. `workspace.js` draws the dashboard, subjects, PDF shelf, classes, timer, calendar and study mode. `reader.js` is the PDF reader.
